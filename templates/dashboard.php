@@ -1,0 +1,148 @@
+<?php
+/**
+ * Dashboard template for WP CareHub
+ *
+ * @package WP_CareHub
+ */
+
+// Exit if accessed directly.
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+// Get the dashboard instance
+$dashboard = new WP_CareHub_Dashboard();
+?>
+
+<div class="wrap wp-carehub-wrap">
+	<h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+	
+	<?php 
+	// Check if Simple History is active
+	$simple_history_active = is_plugin_active('simple-history/index.php') || is_plugin_active('simple-history/simple-history.php');
+	
+	if (!$simple_history_active) {
+		echo '<div class="notice notice-warning">';
+		echo '<p>' . 
+			 sprintf(
+				 __('WP CareHub works best with the %1$sSimple History%2$s plugin. Please install and activate it for full functionality.', 'wp-carehub'),
+				 '<a href="' . admin_url('plugin-install.php?s=simple+history&tab=search&type=term') . '">', 
+				 '</a>'
+			 ) . 
+			 '</p>';
+		echo '</div>';
+	}
+	?>
+	
+	<div class="tabs">
+		<ul class="tabList" role="tablist" aria-label="<?php esc_attr_e('Time period tabs', 'wp-carehub'); ?>">
+			<li id="tabLink1" class="active">
+				<button role="tab" id="tab-1" data-id="1" aria-selected="true" aria-controls="panel-1">
+					<?php esc_html_e('Last calendar month', 'wp-carehub'); ?>
+				</button>
+			</li>
+			<li id="tabLink2">
+				<button role="tab" id="tab-2" data-id="2" aria-selected="false" aria-controls="panel-2">
+					<?php esc_html_e('Last 30 days', 'wp-carehub'); ?>
+				</button>
+			</li>
+		</ul>
+		
+		<div class="tabsPanel">
+			<!-- Panel 1: Last Calendar Month -->
+			<div id="panel-1" class="tabContent active" role="tabpanel" aria-labelledby="tab-1">
+				<?php $dashboard->display_panel_content('month'); ?>
+			</div>
+			
+			<!-- Panel 2: Last 30 Days -->
+			<div id="panel-2" class="tabContent" role="tabpanel" aria-labelledby="tab-2">
+				<?php $dashboard->display_panel_content('days'); ?>
+			</div>
+		</div>
+	</div>
+	
+	<div class="clear"></div>
+	
+	<!-- Firewall Blocks Section -->
+	<div class="firewall-blocks">
+	<h3>Top Firewall Blocks</h3>
+		<p class="info">Firewall blocks are only stored for 30 days</p>
+		<?php
+		global $wpdb;
+		// Query to get blocked IPs, their timestamps, and country codes
+		// Check if the table exists
+		$table_name = $wpdb->prefix . 'wfblockediplog';
+		$table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'");
+		if ($table_exists) {
+			// Table exists, proceed with the query
+			$results = $wpdb->get_results("
+				SELECT ip, countryCode, SUM(blockCount) as totalBlockCount 
+				FROM $table_name
+				GROUP BY ip, countryCode
+				ORDER BY totalBlockCount DESC
+				LIMIT 5
+			");
+			// Check if results are returned
+			if ( $results ) {
+				echo '<table class="firewallBlockTable">';
+				echo '<tr><th class="leftText">IP address</th><th>Country</th><th>Blocks</th></tr>';
+				foreach ( $results as $row ) {
+					//print_r($results);
+					$ipv6Address = inet_ntop( $row->ip );
+					echo '<tr>';
+					// Output the IP address, formatted date, and country code
+					echo '<td class="leftText">' . esc_html( str_replace('::ffff:', '', $ipv6Address) ) . '</td><td><span class="country wf-flag wf-flag-' . esc_html( strtolower( $row->countryCode ) ) . '"  title="' .  esc_html( $row->countryCode ) . '" style="font-size:0;">' . esc_html( $row->countryCode ) .
+						 '</span></td><td>' . esc_html( $row->totalBlockCount ) . '</td>';
+					echo '</tr>';
+				}
+				echo '</table>';
+			} else {
+				echo 'No blocked IPs found.';
+			}
+		} else {
+			// Handle the case where the table does not exist
+			$results = []; // or handle the error as needed
+			// You can also log an error message or display a user-friendly message
+			error_log("Table $table_name does not exist.");
+			echo '<div class="information">Please install the WordFence plugin to see hackers blocked</div>';
+		}
+		?>
+	</div>
+	
+	
+</div>
+
+<?php
+// Add tab functionality if not already added by the dashboard class
+if (!method_exists('WP_CareHub_Dashboard', 'display_panel_content')) {
+	add_action('admin_footer', function() {
+		?>
+		<script>
+		jQuery(document).ready(function($) {
+			// Tab functionality
+			$('.tabList button').on('click', function(e) {
+				e.preventDefault();
+				
+				// Remove active class from all tabs and panels
+				$('.tabList button').removeClass('active').attr('aria-selected', 'false');
+				$('.tabContent').removeClass('active');
+				
+				// Add active class to clicked tab
+				$(this).addClass('active').attr('aria-selected', 'true');
+				
+				// Show corresponding panel
+				var panelId = $(this).attr('aria-controls');
+				$('#' + panelId).addClass('active');
+			});
+			
+			// Dismissible notices
+			$(document).on('click', '.notice-dismiss', function() {
+				$(this).closest('.notice').fadeOut(200, function() {
+					$(this).remove();
+				});
+			});
+		});
+		</script>
+		<?php
+	});
+}

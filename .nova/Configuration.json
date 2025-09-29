@@ -1,0 +1,8 @@
+{
+  "index.ignored_file_patterns" : [
+    ".nova",
+    "config.codekit3"
+  ],
+  "workspace.color" : 3,
+  "workspace.name" : "WP CareHub"
+}
