@@ -3,7 +3,7 @@
 Plugin Name: WP CareHub
 Plugin URI: https://byintention.co/wp-carehub
 Description: Your site management dashboard summarising updates, backups, and security information.
-Version: 0.1.0
+Version: 0.1.1
 Author: Nick Hayward
 Author URI: https://byintention.co
 Text Domain: wp-carehub

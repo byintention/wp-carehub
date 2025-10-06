@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # WP CareHub
 
 A comprehensive WordPress site management dashboard that provides a clear overview of your site's activity, updates, and security status.
@@ -12,14 +11,12 @@ A comprehensive WordPress site management dashboard that provides a clear overvi
 - **Admin Notes**: Track important administrative actions
 - **Security Summary**: See the top hackers blocked from your site
 - **Backup Management**: View recent backups 
-- **Responsive Design**: Works on all devices
 
 ## Requirements
 
 - WordPress 5.0 or higher
 - PHP 7.4 or higher
 - MySQL 5.6 or higher
-- Recommended: Simple History plugin for enhanced tracking
 
 ## Installation
 
@@ -35,9 +32,13 @@ For full functionality, we recommend installing these plugins:
    - Download: [WordPress.org](https://wordpress.org/plugins/simple-history/)
    - Required for: Update tracking, admin notes
 
-2. **BackupWordpress** or similar backup plugin
+2. **BackupWordpress** 
    - Download: [WordPress.org](https://wordpress.org/plugins/backupwordpress/)
    - Required for: Backup management
+   
+3. **Wordfence** - All in one site security plugin
+	 - Download: [WordPress.org](https://wordpress.org/plugins/wordfence/)
+	 - Required for: Tracking IPs blocked by the included firewall
 
 ## Usage
 
@@ -61,15 +62,15 @@ The main dashboard provides an overview of your site's activity, including:
 
 ### Why don't I see any update history?
 
-Make sure the Simple History plugin is installed and activated. WP CareHub uses Simple History to track updates and changes to your site.
+Make sure the Simple History plugin is installed and activated. WP CareHub uses Simple History's data to track updates and changes to your site.
 
 ### How do I view more detailed logs?
 
 For more detailed logs, go to the Simple History page in your WordPress admin (Dashboard → Simple History).
 
-### Can I customize the dashboard?
+### Can I customise the dashboard?
 
-Currently, the dashboard has a fixed layout. Future versions may include customisation options.
+Currently, the dashboard has a fixed layout. Future versions may include customisation options like drag and drop ordering of the panels.
 
 ## Screenshots
 
@@ -85,9 +86,3 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 ## Upgrade Notice
 
 ### 0.1.0
-First stable release of WP CareHub.
-=======
-# wp-carehub
-
-Client dashboard for updates, backups and site security
->>>>>>> main
