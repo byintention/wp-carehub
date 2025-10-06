@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # WP CareHub
 
 A comprehensive WordPress site management dashboard that provides a clear overview of your site's activity, updates, and security status.
@@ -85,3 +86,8 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 
 ### 0.1.0
 First stable release of WP CareHub.
+=======
+# wp-carehub
+
+Client dashboard for updates, backups and site security
+>>>>>>> main
