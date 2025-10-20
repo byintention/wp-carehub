@@ -47,6 +47,10 @@ class WP_CareHub {
         // Enqueue admin styles and scripts
         add_action('admin_enqueue_scripts', array($this->admin, 'enqueue_styles'));
         add_action('admin_enqueue_scripts', array($this->admin, 'enqueue_scripts'));
+		
+		// Enqueue front end styles and scripts
+		add_action('wp_enqueue_scripts', array($this->admin, 'enqueue_styles'));
+		add_action('wp_enqueue_scripts', array($this->admin, 'enqueue_scripts'));
         
         // Add admin menu
         add_action('admin_menu', array($this->dashboard, 'add_admin_menu'));
@@ -54,8 +58,11 @@ class WP_CareHub {
         // Add admin bar menu
         add_action('admin_bar_menu', array($this, 'admin_bar_item'), 500);
 
-        // Add admin note popup to footer
+        // Add admin note popup to admin footer
         add_filter( 'admin_footer', array($this, 'intention_add_history_pop') );
+		
+		// Add admin note popup to front end footer in case site has admin bar there
+		add_filter( 'wp_footer', array($this, 'intention_add_history_pop') );
 
         // Handle Ajax request for logged-in users.
         add_action( 'wp_ajax_simple_history_custom_log', array($this, 'simple_history_custom_log') );

@@ -2,7 +2,7 @@
 
 A comprehensive WordPress site management dashboard that provides a clear overview of your site's activity, updates, and security status.
 
-![WP CareHub Dashboard](screenshot.png)
+![WP CareHub Dashboard](assets/images/screenshot.png)
 
 ## Features
 

@@ -14,13 +14,13 @@ class WP_CareHub_Dashboard {
      */
     public function add_admin_menu() {
         add_menu_page(
-            __('WP CareHub', 'wp-carehub'), // Page title
-            __('CareHub', 'wp-carehub'),    // Menu title
-            'edit_pages',               // Capability
-            $this->plugin_name,             // Menu slug
+            __('WP CareHub', 'wp-carehub'),    // Page title
+            __('CareHub', 'wp-carehub'),       // Menu title
+            'edit_pages',                      // Capability
+            $this->plugin_name,                // Menu slug
             array($this, 'display_dashboard'), // Callback function
-            'dashicons-shield',             // Icon
-            80                             // Position
+            'dashicons-shield',                // Icon
+            80                                 // Position
         );
     }
 
@@ -133,7 +133,7 @@ class WP_CareHub_Dashboard {
             $admin_notes[] = [
                 'id' => $note->id,
                 'date' => $note->date,
-                'note_content' => $note->note_content,
+                'note_content' => stripslashes( $note->note_content ),
                 'user_id' => $note->user_id,
                 'user_display_name' => $user->display_name,
             ];
@@ -401,5 +401,5 @@ class WP_CareHub_Dashboard {
         <?php
     }
 
-    // Add more methods for other dashboard functionality as needed
+    // Add more methods for other dashboard functionality as needed.
 }

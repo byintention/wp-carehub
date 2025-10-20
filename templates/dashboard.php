@@ -64,9 +64,9 @@ $dashboard = new WP_CareHub_Dashboard();
 	<div class="clear"></div>
 	
 	<!-- Firewall Blocks Section -->
-	<div class="firewall-blocks">
+	<div class="firewall-blocks padded">
 	<h3>Top Firewall Blocks</h3>
-		<p class="info">Firewall blocks are only stored for 30 days</p>
+		<p class="info"><span class="dashicons dashicons-info"></span> Firewall blocks are only stored for 30 days</p>
 		<?php
 		global $wpdb;
 		// Query to get blocked IPs, their timestamps, and country codes
@@ -104,7 +104,7 @@ $dashboard = new WP_CareHub_Dashboard();
 			$results = []; // or handle the error as needed
 			// You can also log an error message or display a user-friendly message
 			error_log("Table $table_name does not exist.");
-			echo '<div class="information">Please install the WordFence plugin to see hackers blocked</div>';
+			echo '<div class="info"><span class="dashicons dashicons-info"></span> Please install the WordFence plugin to see hackers blocked</div>';
 		}
 		?>
 	</div>
