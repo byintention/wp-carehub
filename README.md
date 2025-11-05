@@ -85,4 +85,8 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 
 ## Upgrade Notice
 
+### 0.1.6 
+Formatting fixes to WPCS 
+
 ### 0.1.0
+First stable release of WP CareHub.

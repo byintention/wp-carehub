@@ -1,0 +1,40 @@
+name: Create Release Archive
+
+on:
+  push:
+    tags:
+      - 'v*'  # Triggers on tags like v1.0.0, v2.1.3, etc.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Get tag name
+        id: tag
+        run: echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+      
+      - name: Create plugin zip
+        run: |
+          # Create a clean directory for the plugin
+          mkdir -p wp-carehub
+          
+          # Copy plugin files (excluding development files)
+          rsync -av --exclude='.git*' \
+                    --exclude='node_modules' \
+                    --exclude='.gitea' \
+                    --exclude='*.zip' \
+                    --exclude='.DS_Store' \
+                    ./ wp-carehub/
+          
+          # Create the zip file
+          zip -r wp-carehub-${{ steps.tag.outputs.TAG_NAME }}.zip wp-carehub
+      
+      - name: Create Release
+        uses: actions/gitea-release-action@v1
+        with:
+          files: wp-carehub-${{ steps.tag.outputs.TAG_NAME }}.zip
+          token: ${{ secrets.GITHUB_TOKEN }}

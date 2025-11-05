@@ -17,7 +17,7 @@ jobs:
       - name: Upload ZIP file
         env:
           GITEA_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          GITEA_API_URL: https://your-gitea-instance.com/api/v1
+          GITEA_API_URL: https://gitea.com/api/v1
           REPO: byintention/wp-carehub
           TAG: latest
         run: |
