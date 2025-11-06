@@ -15,10 +15,17 @@ jobs:
       
       - name: Get tag name
         id: tag
-        run: echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+        run: |
+          echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          echo "Debug: Tag name is ${GITHUB_REF#refs/tags/}"
       
       - name: Create plugin zip
         run: |
+          echo "Debug: Starting zip creation process"
+          echo "Debug: Current directory: $(pwd)"
+          echo "Debug: Directory contents:"
+          ls -la
+          
           # Create a clean directory for the plugin
           mkdir -p wp-carehub
           
@@ -30,8 +37,14 @@ jobs:
                     --exclude='.DS_Store' \
                     ./ wp-carehub/
           
+          echo "Debug: Files copied to wp-carehub directory:"
+          ls -la wp-carehub/
+          
           # Create the zip file
           zip -r wp-carehub-${{ steps.tag.outputs.TAG_NAME }}.zip wp-carehub
+          
+          echo "Debug: Zip file created:"
+          ls -lh wp-carehub-*.zip
       
       - name: Create Release
         uses: actions/gitea-release-action@v1
