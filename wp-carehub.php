@@ -16,7 +16,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Define plugin constants
-define( 'WP_CAREHUB_VERSION', '0.1.5' );
+define( 'WP_CAREHUB_VERSION', '0.1.8' );
 define( 'WP_CAREHUB_PLUGIN_FILE', __FILE__ );
 define( 'WP_CAREHUB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_CAREHUB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
