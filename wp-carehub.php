@@ -3,7 +3,7 @@
 Plugin Name: WP CareHub
 Plugin URI: https://byintention.co/wp-carehub
 Description: Your site management dashboard summarising updates, backups, and security information.
-Version: 0.1.6
+Version: 0.1.7
 Author: Nick Hayward
 Author URI: https://byintention.co
 Text Domain: wp-carehub
@@ -46,3 +46,85 @@ function wp_carehub_init() {
 	$plugin->run();
 }
 add_action( 'plugins_loaded', 'wp_carehub_init' );
+
+// Add Gitea update checker
+add_filter('site_transient_update_plugins', 'wp_carehub_check_for_updates');
+function wp_carehub_check_for_updates($transient) {
+    if (empty($transient->checked)) {
+        return $transient;
+    }
+    
+    $plugin_slug = plugin_basename(__FILE__);
+    $plugin_current_version = $transient->checked[$plugin_slug];
+    
+    // Get the latest release from Gitea API
+    $response = wp_remote_get('https://gitea.com/api/v1/repos/byintention/wp-carehub/releases/latest', array(
+        'headers' => array('Accept' => 'application/json')
+    ));
+    
+    if (!is_wp_error($response) && $response['response']['code'] === 200) {
+        $release = json_decode($response['body']);
+        $remote_version = ltrim($release->tag_name, 'v'); // Remove 'v' prefix if present
+        
+        if (version_compare($plugin_current_version, $remote_version, '<')) {
+            $plugin_data = get_plugin_data(WP_CAREHUB_PLUGIN_FILE);
+            
+            // Find the zip asset
+            $download_url = '';
+            foreach ($release->assets as $asset) {
+                if (strpos($asset->name, '.zip') !== false) {
+                    $download_url = $asset->browser_download_url;
+                    break;
+                }
+            }
+            
+            if (!empty($download_url)) {
+                $transient->response[$plugin_slug] = (object) array(
+                    'id' => $plugin_slug,
+                    'slug' => dirname($plugin_slug),
+                    'plugin' => $plugin_slug,
+                    'new_version' => $remote_version,
+                    'url' => $plugin_data['PluginURI'],
+                    'package' => $download_url,
+                    'tested' => get_bloginfo('version'),
+                    'compatibility' => array()
+                );
+            }
+        }
+    }
+    
+    return $transient;
+}
+
+// Add plugin information to the details popup
+add_filter('plugins_api', 'wp_carehub_plugin_info', 20, 3);
+function wp_carehub_plugin_info($res, $action, $args) {
+    if ('plugin_information' !== $action) {
+        return false;
+    }
+    
+    $plugin_slug = plugin_basename(__FILE__);
+    
+    if ($args->slug === dirname($plugin_slug)) {
+        $plugin_data = get_plugin_data(WP_CAREHUB_PLUGIN_FILE);
+        
+        $res = (object) array(
+            'name' => $plugin_data['Name'],
+            'slug' => $args->slug,
+            'version' => $plugin_data['Version'],
+            'author' => $plugin_data['Author'],
+            'author_profile' => $plugin_data['AuthorURI'],
+            'last_updated' => date('Y-m-d H:i:s', filemtime(WP_CAREHUB_PLUGIN_FILE)),
+            'sections' => array(
+                'description' => $plugin_data['Description'],
+                'changelog' => '<h4>0.1.6</h4><p>Added Gitea-based update system</p>'
+            ),
+            'download_link' => 'https://gitea.com/byintention/wp-carehub/releases/latest',
+            'requires' => '5.6',
+            'requires_php' => '7.4',
+            'tested' => get_bloginfo('version')
+        );
+    }
+    
+    return $res;
+}

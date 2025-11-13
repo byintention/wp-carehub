@@ -33,6 +33,9 @@ jobs:
           rsync -av --exclude='.git*' \
                     --exclude='node_modules' \
                     --exclude='.gitea' \
+                    --exclude='.nova' \
+                    --exclude='.windsurf' \
+                    --exclude='config.codekit3' \
                     --exclude='*.zip' \
                     --exclude='.DS_Store' \
                     ./ wp-carehub/
