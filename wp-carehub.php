@@ -72,14 +72,8 @@ function wp_carehub_check_for_updates($transient) {
         if (version_compare($current_version, $remote_version, '<')) {
             $plugin_data = get_plugin_data(WP_CAREHUB_PLUGIN_FILE);
             
-            // Find the zip asset
-            $download_url = '';
-            foreach ($release->assets as $asset) {
-                if (strpos($asset->name, '.zip') !== false) {
-                    $download_url = $asset->browser_download_url;
-                    break;
-                }
-            }
+            // Use the zipball_url from Gitea API
+            $download_url = $release->zipball_url;
             
             if (!empty($download_url)) {
                 $transient->response[$plugin_slug] = (object) array(
