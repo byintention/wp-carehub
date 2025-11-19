@@ -25,7 +25,7 @@ $dashboard = new WP_CareHub_Dashboard();
 		echo '<div class="notice notice-warning">';
 		echo '<p>' .
 			sprintf(
-				__( 'WP CareHub works best with the %1$sSimple History%2$s plugin. Please install and activate it for full functionality.', 'wp-carehub' ),
+				__( 'WP CareHub needs the %1$sSimple History%2$s plugin to show core, plugin and theme updates. Please install and activate it for full functionality.', 'wp-carehub' ),
 				'<a href="' . admin_url( 'plugin-install.php?s=simple+history&tab=search&type=term' ) . '">',
 				'</a>'
 			) .

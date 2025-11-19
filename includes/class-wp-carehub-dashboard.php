@@ -47,28 +47,41 @@ class WP_CareHub_Dashboard {
 		global $wpdb;
 
 		$table_name   = $wpdb->prefix . 'simple_history';
-		$table_exists = $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" );
+		try {
+			// Check if table exists
+			$table_exists = $wpdb->get_var($wpdb->prepare(
+				"SHOW TABLES LIKE %s",
+				$wpdb->prefix . 'simple_history'
+			));
 
-		if ( ! $table_exists ) {
+			if (empty($table_exists)) {
+				return array();
+			}
+
+			$date_condition = $period === 'month'
+				? "DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 month) AND DATE_FORMAT(NOW(), '%Y-%m-01')"
+				: 'DATE_SUB(NOW(), INTERVAL 30 DAY) AND NOW()';
+
+			$query = $wpdb->prepare(
+				"SELECT sh.*, shc.value AS plugin_name
+                FROM {$wpdb->prefix}simple_history sh
+                JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
+                WHERE sh.date BETWEEN $date_condition
+                AND sh.message LIKE %s
+                AND shc.key = 'plugin_name'
+                ORDER BY sh.date DESC",
+				'%updated plugin%'
+			);
+
+			$results = $wpdb->get_results($query);
+			return is_array($results) ? $results : array();
+
+		} catch (Exception $e) {
+			if (defined('WP_DEBUG') && WP_DEBUG) {
+				error_log('WP CareHub Error in get_plugin_updates: ' . $e->getMessage());
+			}
 			return array();
 		}
-
-		$date_condition = $period === 'month'
-			? "DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 month) AND DATE_FORMAT(NOW(), '%Y-%m-01')"
-			: 'DATE_SUB(NOW(), INTERVAL 30 DAY) AND NOW()';
-
-		$query = $wpdb->prepare(
-			"SELECT sh.*, shc.value AS plugin_name
-            FROM {$wpdb->prefix}simple_history sh
-            JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
-            WHERE sh.date BETWEEN $date_condition
-            AND sh.message LIKE %s
-            AND shc.key = 'plugin_name'
-            ORDER BY sh.date DESC",
-			'%updated plugin%'
-		);
-
-		return $wpdb->get_results( $query );
 	}
 
 	/**
@@ -79,67 +92,74 @@ class WP_CareHub_Dashboard {
 	 */
 	public function get_admin_notes( $period = 'month' ) {
 		global $wpdb;
-		$table_name   = $wpdb->prefix . 'simple_history';
-		$table_exists = $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" );
+		try {
+			$table_name = $wpdb->prefix . 'simple_history';
+			$table_exists = $wpdb->get_var($wpdb->prepare(
+				"SHOW TABLES LIKE %s",
+				$table_name
+			));
 
-		if ( ! $table_exists ) {
+			if (empty($table_exists)) {
+				return array();
+			}
+
+			// Set date range based on period
+			if ($period === 'month') {
+				$start_date = date('Y-m-01 00:00:00', strtotime('first day of previous month'));
+				$end_date = date('Y-m-t 23:59:59', strtotime('last day of previous month')); // End of last day of previous month
+			} else {
+				$start_date = date('Y-m-d 00:00:00', strtotime('-30 days'));
+				$end_date = date('Y-m-d 23:59:59'); // End of today
+			}
+			
+			// Ensure dates are in the correct format for MySQL
+			$start_date = date('Y-m-d H:i:s', strtotime($start_date));
+			$end_date = date('Y-m-d H:i:s', strtotime($end_date));
+
+			// Simple query without user_id references, filtered for manual logs only
+			$query = $wpdb->prepare(
+				"SELECT 
+                    id,
+                    date,
+                    message AS note_content,
+                    logger,
+                    level
+                FROM {$wpdb->prefix}simple_history
+                WHERE date >= %s
+                AND date <= %s
+                AND logger = 'SimpleLogger'
+                AND level = 'info'
+                ORDER BY date DESC
+                LIMIT 10",
+				$start_date,
+				$end_date
+			);
+
+			$results = $wpdb->get_results($query);
+
+			if (!is_array($results)) {
+				return array();
+			}
+
+			$admin_notes = array();
+			foreach ($results as $note) {
+				$admin_notes[] = array(
+					'id' => $note->id ?? 0,
+					'date' => $note->date ?? '',
+					'note_content' => isset($note->note_content) ? stripslashes($note->note_content) : '',
+					'user_id' => 0,
+					'user_display_name' => 'Admin',
+				);
+			}
+
+			return $admin_notes;
+
+		} catch (Exception $e) {
+			if (defined('WP_DEBUG') && WP_DEBUG) {
+				error_log('WP CareHub Error in get_admin_notes: ' . $e->getMessage());
+			}
 			return array();
 		}
-
-		// Set date range based on period
-		if ( $period === 'month' ) {
-			$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
-			$end_date   = date( 'Y-m-01 00:00:00' );
-		} else {
-			$start_date = date( 'Y-m-d 00:00:00', strtotime( '-30 days' ) );
-			$end_date   = current_time( 'mysql' );
-		}
-
-		$query = $wpdb->prepare(
-			"SELECT 
-                sh.id,
-                sh.date,
-                sh.message AS note_content,
-                shc_user.value AS user_id,
-                shc_user_login.value AS user_login
-            FROM {$wpdb->prefix}simple_history sh
-            LEFT JOIN {$wpdb->prefix}simple_history_contexts shc_action ON (
-                sh.id = shc_action.history_id 
-                AND shc_action.key = 'action_type'
-                AND shc_action.value = 'manual log'
-            )
-            LEFT JOIN {$wpdb->prefix}simple_history_contexts shc_user ON (
-                sh.id = shc_user.history_id 
-                AND shc_user.key = 'user_id'
-            )
-            LEFT JOIN {$wpdb->prefix}simple_history_contexts shc_user_login ON (
-                sh.id = shc_user_login.history_id 
-                AND shc_user_login.key = '_user_login'
-            )
-            WHERE sh.logger = 'SimpleLogger'
-            AND shc_action.history_id IS NOT NULL
-            AND sh.date >= %s 
-            AND sh.date <= %s
-            ORDER BY sh.date DESC",
-			$start_date,
-			$end_date
-		);
-
-		$results = $wpdb->get_results( $query );
-
-		$admin_notes = array();
-		foreach ( $results as $note ) {
-			$user          = get_user_by( 'login', $note->user_login );
-			$admin_notes[] = array(
-				'id'                => $note->id,
-				'date'              => $note->date,
-				'note_content'      => stripslashes( $note->note_content ),
-				'user_id'           => $note->user_id,
-				'user_display_name' => $user->display_name,
-			);
-		}
-
-		return $admin_notes;
 	}
 
 	/**
@@ -151,29 +171,49 @@ class WP_CareHub_Dashboard {
 	public function get_core_updates( $period = 'month' ) {
 		global $wpdb;
 
-		if ( $period === 'month' ) {
-			$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
-			$end_date   = date( 'Y-m-01 00:00:00' );
-		} else {
-			$start_date = date( 'Y-m-d 00:00:00', strtotime( '-30 days' ) );
-			$end_date   = current_time( 'mysql' );
+		try {
+			// Check if table exists
+			$table_name = $wpdb->prefix . 'simple_history';
+			$table_exists = $wpdb->get_var($wpdb->prepare(
+				"SHOW TABLES LIKE %s",
+				$table_name
+			));
+
+			if (empty($table_exists)) {
+				return array();
+			}
+
+			if ($period === 'month') {
+				$start_date = date('Y-m-01 00:00:00', strtotime('first day of last month'));
+				$end_date = date('Y-m-01 00:00:00');
+			} else {
+				$start_date = date('Y-m-d 00:00:00', strtotime('-30 days'));
+				$end_date = current_time('mysql');
+			}
+
+			$query = $wpdb->prepare(
+				"SELECT sh.*, shc.value as version 
+                FROM {$wpdb->prefix}simple_history sh
+                LEFT JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
+                WHERE sh.message LIKE %s
+                AND shc.key = 'core_version_new'
+                AND sh.date >= %s
+                AND sh.date <= %s
+                ORDER BY sh.date DESC",
+				'%updated WordPress to%',
+				$start_date,
+				$end_date
+			);
+
+			$results = $wpdb->get_results($query);
+			return is_array($results) ? $results : array();
+
+		} catch (Exception $e) {
+			if (defined('WP_DEBUG') && WP_DEBUG) {
+				error_log('WP CareHub Error in get_core_updates: ' . $e->getMessage());
+			}
+			return array();
 		}
-
-		$query = $wpdb->prepare(
-			"SELECT sh.*, shc.value as version 
-            FROM {$wpdb->prefix}simple_history sh
-            LEFT JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
-            WHERE sh.message LIKE %s
-            AND sh.date >= %s
-            AND sh.date <= %s
-            AND shc.key = 'new_version' 
-            ORDER BY sh.date DESC",
-			'%updated WordPress to%',
-			$start_date,
-			$end_date
-		);
-
-		return $wpdb->get_results( $query );
 	}
 
 	/**
@@ -290,6 +330,11 @@ class WP_CareHub_Dashboard {
 				<?php endif; ?>
 			</div>
 
+			
+		</div>
+
+		<div class="col2">
+			
 			<!-- Admin Notes -->
 			<div class="padded admin-notes">
 				<h3><span class="dashicons dashicons-edit"></span> <?php echo esc_html( sprintf( __( 'Admin Notes (%d)', 'wp-carehub' ), count( $admin_notes ) ) ); ?></h3>
@@ -322,9 +367,34 @@ class WP_CareHub_Dashboard {
 					<p class="no-items"><?php esc_html_e( 'No admin notes found in this period.', 'wp-carehub' ); ?></p>
 				<?php endif; ?>
 			</div>
-		</div>
+		
+		
+			<!-- Backups -->
+			<div class="padded backups">
+				<h3><span class="dashicons dashicons-backup"></span> <?php echo esc_html( sprintf( __( 'Backups (%d)', 'wp-carehub' ), count( $backups ) ) ); ?></h3>
+				<?php if ( ! empty( $backups ) ) : ?>
+					<table class="backup-list">
+						<?php foreach ( $backups as $backup ) : ?>
+							<tr>
+								<?php
+								echo '<td class="date">' . esc_html( date_i18n( 'M j, Y', strtotime( $backup->date ) ) ) . '</td>';
+								echo '<td>Backup downloaded</td>';
+								?>
+							</tr>
+						<?php endforeach; ?>
+					</table>
+				<?php else : ?>
+					<p class="no-items">
+						<?php
+						printf(
+							esc_html__( 'No backups found in the %s.', 'wp-carehub' ),
+							esc_html( $period_label )
+						);
+						?>
+					</p>
+				<?php endif; ?>
+			</div>
 
-		<div class="col2">
 			<!-- Core Updates -->
 			<div class="padded core-updates">
 				<h3><span class="dashicons dashicons-wordpress"></span> <?php esc_html_e( 'WordPress Updates', 'wp-carehub' ); ?></h3>
@@ -375,31 +445,7 @@ class WP_CareHub_Dashboard {
 				<?php endif; ?>
 			</div>
 
-			<!-- Backups -->
-			<div class="padded backups">
-				<h3><span class="dashicons dashicons-backup"></span> <?php echo esc_html( sprintf( __( 'Backups (%d)', 'wp-carehub' ), count( $backups ) ) ); ?></h3>
-				<?php if ( ! empty( $backups ) ) : ?>
-					<table class="backup-list">
-						<?php foreach ( $backups as $backup ) : ?>
-							<tr>
-								<?php
-								echo '<td class="date">' . esc_html( date_i18n( 'M j, Y', strtotime( $backup->date ) ) ) . '</td>';
-								echo '<td>Backup downloaded</td>';
-								?>
-							</tr>
-						<?php endforeach; ?>
-					</table>
-				<?php else : ?>
-					<p class="no-items">
-						<?php
-						printf(
-							esc_html__( 'No backups found in the %s.', 'wp-carehub' ),
-							esc_html( $period_label )
-						);
-						?>
-					</p>
-				<?php endif; ?>
-			</div>
+			
 		</div>
 		<?php
 	}

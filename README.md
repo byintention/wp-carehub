@@ -30,15 +30,15 @@ For full functionality, we recommend installing these plugins:
 
 1. **Simple History** - Tracks changes made in WordPress
    - Download: [WordPress.org](https://wordpress.org/plugins/simple-history/)
-   - Required for: Update tracking, admin notes
+   - Required for: CareHub tracking of updates & adding admin notes
 
 2. **BackupWordpress** 
    - Download: [WordPress.org](https://wordpress.org/plugins/backupwordpress/)
-   - Required for: Backup management
+   - Required for: CareHub monitoring of backup management
    
 3. **Wordfence** - All in one site security plugin
 	 - Download: [WordPress.org](https://wordpress.org/plugins/wordfence/)
-	 - Required for: Tracking IPs blocked by the included firewall
+	 - Required for: CareHub monitoring of IPs blocked by the included firewall
 
 ## Usage
 
@@ -80,10 +80,16 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 
 ## Changelog
 
+### 0.2.0
+* Added auto update functionality 
+
 ### 0.1.0
 * Initial release, moved functionality from theme files into plugin
 
 ## Upgrade Notice
+
+### 0.2.0 
+* Added auto update functionality 
 
 ### 0.1.6 
 Formatting fixes to WPCS 
