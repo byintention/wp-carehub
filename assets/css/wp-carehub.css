@@ -121,7 +121,7 @@
   }
   .firewallBlockTable {
     text-align: center;
-    width: 500px;
+    max-width: 500px;
     th, td {
         border-bottom: 1px solid #f0f0f0;
         padding: 8px 20px 8px 0;

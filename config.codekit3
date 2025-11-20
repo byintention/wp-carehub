@@ -33,6 +33,14 @@
       "oO" : 1,
       "oS" : 1
     },
+    "\/.windsurf\/wp-carehub.code-workspace" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.windsurf\/wp-carehub.code-workspace",
+      "oF" : 0
+    },
     "\/assets\/css\/wp-carehub-min.css" : {
       "aP" : 1,
       "bl" : 0,
@@ -56,6 +64,16 @@
       "oAP" : "\/assets\/css\/wp-carehub-min.css",
       "oF" : 0,
       "pg" : 0
+    },
+    "\/assets\/images\/icon.svg" : {
+      "ft" : 2097152,
+      "miP" : 0,
+      "oA" : 2,
+      "oAP" : "\/assets\/images\/icon.svg",
+      "oF" : 0,
+      "opt" : 0,
+      "plM" : 52780316221407,
+      "prP" : 0
     },
     "\/assets\/images\/screenshot.png" : {
       "ft" : 32768,
@@ -81,6 +99,14 @@
       "sC" : 3,
       "tS" : 0
     },
+    "\/bin\/install-wp-tests.sh" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/bin\/install-wp-tests.sh",
+      "oF" : 0
+    },
     "\/includes\/class-wp-carehub-admin.php" : {
       "cB" : 0,
       "ft" : 8192,
@@ -104,6 +130,45 @@
       "oA" : 0,
       "oAP" : "\/includes\/class-wp-carehub.php",
       "oF" : 0
+    },
+    "\/phpunit.xml" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/phpunit.xml",
+      "oF" : 0
+    },
+    "\/pre-commit-test.sh" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/pre-commit-test.sh",
+      "oF" : 0
+    },
+    "\/readme-assets\/icon-128x128.png" : {
+      "ft" : 32768,
+      "iS" : 9452,
+      "oA" : 0,
+      "oAP" : "\/readme-assets\/icon-128x128.png",
+      "oF" : 0,
+      "oIPL" : 0,
+      "opt" : 0,
+      "oT" : 1,
+      "ou" : "lpckwebp-none",
+      "q" : 90,
+      "rq" : 75
+    },
+    "\/readme-assets\/icon.svg" : {
+      "ft" : 2097152,
+      "miP" : 0,
+      "oA" : 2,
+      "oAP" : "\/readme-assets\/icon.svg",
+      "oF" : 0,
+      "opt" : 0,
+      "plM" : 52780316221407,
+      "prP" : 0
     },
     "\/README.html" : {
       "cB" : 0,
@@ -132,12 +197,79 @@
       "rFN" : 0,
       "uCM" : 0
     },
+    "\/run-tests.sh" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/run-tests.sh",
+      "oF" : 0
+    },
+    "\/simple-test.php" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/simple-test.php",
+      "oF" : 0
+    },
     "\/templates\/dashboard.php" : {
       "cB" : 0,
       "ft" : 8192,
       "hM" : 0,
       "oA" : 0,
       "oAP" : "\/templates\/dashboard.php",
+      "oF" : 0
+    },
+    "\/TESTING.html" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/TESTING.html",
+      "oF" : 0
+    },
+    "\/TESTING.md" : {
+      "cB" : 0,
+      "cS" : 0,
+      "eF" : 1,
+      "eL" : 1,
+      "ema" : 1,
+      "eSQ" : 1,
+      "ft" : 4096,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/TESTING.html",
+      "oF" : 0,
+      "oFM" : 0,
+      "oS" : 0,
+      "pHT" : 0,
+      "pME" : 1,
+      "rFN" : 0,
+      "uCM" : 0
+    },
+    "\/tests\/bootstrap.php" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/tests\/bootstrap.php",
+      "oF" : 0
+    },
+    "\/tests\/test-wp-carehub-ajax.php" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/tests\/test-wp-carehub-ajax.php",
+      "oF" : 0
+    },
+    "\/tests\/test-wp-carehub-dashboard.php" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/tests\/test-wp-carehub-dashboard.php",
       "oF" : 0
     },
     "\/wp-carehub.php" : {

@@ -46,15 +46,17 @@ class WP_CareHub_Dashboard {
 	public function get_plugin_updates( $period = 'month' ) {
 		global $wpdb;
 
-		$table_name   = $wpdb->prefix . 'simple_history';
+		$table_name = $wpdb->prefix . 'simple_history';
 		try {
 			// Check if table exists
-			$table_exists = $wpdb->get_var($wpdb->prepare(
-				"SHOW TABLES LIKE %s",
-				$wpdb->prefix . 'simple_history'
-			));
+			$table_exists = $wpdb->get_var(
+				$wpdb->prepare(
+					'SHOW TABLES LIKE %s',
+					$wpdb->prefix . 'simple_history'
+				)
+			);
 
-			if (empty($table_exists)) {
+			if ( empty( $table_exists ) ) {
 				return array();
 			}
 
@@ -73,12 +75,12 @@ class WP_CareHub_Dashboard {
 				'%updated plugin%'
 			);
 
-			$results = $wpdb->get_results($query);
-			return is_array($results) ? $results : array();
+			$results = $wpdb->get_results( $query );
+			return is_array( $results ) ? $results : array();
 
-		} catch (Exception $e) {
-			if (defined('WP_DEBUG') && WP_DEBUG) {
-				error_log('WP CareHub Error in get_plugin_updates: ' . $e->getMessage());
+		} catch ( Exception $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'WP CareHub Error in get_plugin_updates: ' . $e->getMessage() );
 			}
 			return array();
 		}
@@ -93,28 +95,30 @@ class WP_CareHub_Dashboard {
 	public function get_admin_notes( $period = 'month' ) {
 		global $wpdb;
 		try {
-			$table_name = $wpdb->prefix . 'simple_history';
-			$table_exists = $wpdb->get_var($wpdb->prepare(
-				"SHOW TABLES LIKE %s",
-				$table_name
-			));
+			$table_name   = $wpdb->prefix . 'simple_history';
+			$table_exists = $wpdb->get_var(
+				$wpdb->prepare(
+					'SHOW TABLES LIKE %s',
+					$table_name
+				)
+			);
 
-			if (empty($table_exists)) {
+			if ( empty( $table_exists ) ) {
 				return array();
 			}
 
 			// Set date range based on period
-			if ($period === 'month') {
-				$start_date = date('Y-m-01 00:00:00', strtotime('first day of previous month'));
-				$end_date = date('Y-m-t 23:59:59', strtotime('last day of previous month')); // End of last day of previous month
+			if ( $period === 'month' ) {
+				$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of previous month' ) );
+				$end_date   = date( 'Y-m-t 23:59:59', strtotime( 'last day of previous month' ) ); // End of last day of previous month
 			} else {
-				$start_date = date('Y-m-d 00:00:00', strtotime('-30 days'));
-				$end_date = date('Y-m-d 23:59:59'); // End of today
+				$start_date = date( 'Y-m-d 00:00:00', strtotime( '-30 days' ) );
+				$end_date   = date( 'Y-m-d 23:59:59' ); // End of today
 			}
-			
+
 			// Ensure dates are in the correct format for MySQL
-			$start_date = date('Y-m-d H:i:s', strtotime($start_date));
-			$end_date = date('Y-m-d H:i:s', strtotime($end_date));
+			$start_date = date( 'Y-m-d H:i:s', strtotime( $start_date ) );
+			$end_date   = date( 'Y-m-d H:i:s', strtotime( $end_date ) );
 
 			// Simple query without user_id references, filtered for manual logs only
 			$query = $wpdb->prepare(
@@ -135,28 +139,28 @@ class WP_CareHub_Dashboard {
 				$end_date
 			);
 
-			$results = $wpdb->get_results($query);
+			$results = $wpdb->get_results( $query );
 
-			if (!is_array($results)) {
+			if ( ! is_array( $results ) ) {
 				return array();
 			}
 
 			$admin_notes = array();
-			foreach ($results as $note) {
+			foreach ( $results as $note ) {
 				$admin_notes[] = array(
-					'id' => $note->id ?? 0,
-					'date' => $note->date ?? '',
-					'note_content' => isset($note->note_content) ? stripslashes($note->note_content) : '',
-					'user_id' => 0,
+					'id'                => $note->id ?? 0,
+					'date'              => $note->date ?? '',
+					'note_content'      => isset( $note->note_content ) ? stripslashes( $note->note_content ) : '',
+					'user_id'           => 0,
 					'user_display_name' => 'Admin',
 				);
 			}
 
 			return $admin_notes;
 
-		} catch (Exception $e) {
-			if (defined('WP_DEBUG') && WP_DEBUG) {
-				error_log('WP CareHub Error in get_admin_notes: ' . $e->getMessage());
+		} catch ( Exception $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'WP CareHub Error in get_admin_notes: ' . $e->getMessage() );
 			}
 			return array();
 		}
@@ -173,22 +177,24 @@ class WP_CareHub_Dashboard {
 
 		try {
 			// Check if table exists
-			$table_name = $wpdb->prefix . 'simple_history';
-			$table_exists = $wpdb->get_var($wpdb->prepare(
-				"SHOW TABLES LIKE %s",
-				$table_name
-			));
+			$table_name   = $wpdb->prefix . 'simple_history';
+			$table_exists = $wpdb->get_var(
+				$wpdb->prepare(
+					'SHOW TABLES LIKE %s',
+					$table_name
+				)
+			);
 
-			if (empty($table_exists)) {
+			if ( empty( $table_exists ) ) {
 				return array();
 			}
 
-			if ($period === 'month') {
-				$start_date = date('Y-m-01 00:00:00', strtotime('first day of last month'));
-				$end_date = date('Y-m-01 00:00:00');
+			if ( $period === 'month' ) {
+				$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
+				$end_date   = date( 'Y-m-01 00:00:00' );
 			} else {
-				$start_date = date('Y-m-d 00:00:00', strtotime('-30 days'));
-				$end_date = current_time('mysql');
+				$start_date = date( 'Y-m-d 00:00:00', strtotime( '-30 days' ) );
+				$end_date   = current_time( 'mysql' );
 			}
 
 			$query = $wpdb->prepare(
@@ -205,12 +211,12 @@ class WP_CareHub_Dashboard {
 				$end_date
 			);
 
-			$results = $wpdb->get_results($query);
-			return is_array($results) ? $results : array();
+			$results = $wpdb->get_results( $query );
+			return is_array( $results ) ? $results : array();
 
-		} catch (Exception $e) {
-			if (defined('WP_DEBUG') && WP_DEBUG) {
-				error_log('WP CareHub Error in get_core_updates: ' . $e->getMessage());
+		} catch ( Exception $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'WP CareHub Error in get_core_updates: ' . $e->getMessage() );
 			}
 			return array();
 		}
