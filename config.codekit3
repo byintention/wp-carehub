@@ -33,6 +33,14 @@
       "oO" : 1,
       "oS" : 1
     },
+    "\/.vscode\/settings.json" : {
+      "ft" : 524288,
+      "oA" : 1,
+      "oAP" : "\/.vscode\/settings-min.json",
+      "oF" : 0,
+      "oO" : 1,
+      "oS" : 1
+    },
     "\/.windsurf\/wp-carehub.code-workspace" : {
       "cB" : 0,
       "ft" : 8192,

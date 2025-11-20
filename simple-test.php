@@ -101,102 +101,102 @@ function test_nonce_generation() {
 <html>
 <head>
 	<title>WP CareHub Simple Tests</title>
-    <style>
-        body {
-            background: #fafafa;
-            color: #333;
-            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;
-            font-size: 1rem;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        h1 {
-            text-align: center;
-        }
-        h3 {
-            margin-top: 0;
-        }
-        .testBox {
-            background: #fff;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            border-radius: 4px;
-            margin-bottom: 1rem;
-            padding: 1rem;    
-        }
-    </style>
+	<style>
+		body {
+			background: #fafafa;
+			color: #333;
+			font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;
+			font-size: 1rem;
+		}
+		.container {
+			max-width: 600px;
+			margin: 0 auto;
+			padding: 20px;
+		}
+		h1 {
+			text-align: center;
+		}
+		h3 {
+			margin-top: 0;
+		}
+		.testBox {
+			background: #fff;
+			box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+			border-radius: 4px;
+			margin-bottom: 1rem;
+			padding: 1rem;    
+		}
+	</style>
 </head>
 <body>
-    <div class="container">
-        <h1>WP CareHub Tests</h1>
-        
-        <?php
-        run_test( 'Plugin Loaded', 'test_plugin_loaded' );
-        run_test( 'Dashboard Class Exists', 'test_dashboard_class' );
-        run_test( 'Dashboard Instantiation', 'test_dashboard_instantiation' );
-        run_test( 'Database Connection', 'test_database_connection' );
-        run_test( 'Get Admin Notes', 'test_get_admin_notes' );
-        run_test( 'Simple History Active', 'test_simple_history_active' );
-        run_test( 'AJAX Nonce Generation', 'test_nonce_generation' );
-        ?>
-        
-        <h2>Manual Admin Note Test</h2>
-        <div class="testBox">
-            <h3>Test Adding Admin Note</h3>
-            <p>Click the button below to test adding an admin note via AJAX:</p>
-            <button onclick="testAddNote()">Test Add Admin Note</button>
-            <div id="test-result" style="margin-top: 10px; padding: 10px; background: #f0f0f0;"></div>
-        </div>
-        
-        <script>
-        function testAddNote() {
-            const resultDiv = document.getElementById('test-result');
-            resultDiv.innerHTML = 'Testing...';
-            
-            // Get nonce from WordPress
-            fetch('<?php echo admin_url( 'admin-ajax.php' ); ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    action: 'simple_history_custom_log',
-                    security: '<?php echo wp_create_nonce( 'simple_history_log_nonce' ); ?>',
-                    message: 'Test admin note from simple-test.php',
-                    context: JSON.stringify({
-                        action_type: 'Manual log',
-                        test_source: 'simple-test.php'
-                    })
-                })
-            })
-            .then(response => response.text())
-            .then(data => {
-                resultDiv.innerHTML = '<span style="color: green;">✓ Admin note added successfully!</span><br>Response: ' + data;
-                // Refresh the page to see if note appears in dashboard
-                setTimeout(() => {
-                    if (confirm('Note added! Refresh to see if it appears in the dashboard?')) {
-                        window.location.reload();
-                    }
-                }, 1000);
-            })
-            .catch(error => {
-                resultDiv.innerHTML = '<span style="color: red;">✗ Error adding note: ' + error + '</span>';
-            });
-        }
-        </script>
-        <div class="testBox">
-            <h2>Manual Testing Checklist</h2>
-            <ul>
-                <li>✓ Check admin notes display correctly on dashboard</li>
-                <li>✓ Verify date filtering works (month vs 30 days)</li>
-                <li>✓ Test adding new admin notes via AJAX</li>
-                <li>✓ Verify only manual logs are shown (not plugin updates)</li>
-                <li>✓ Test with no admin notes present</li>
-            </ul>
-        </div>
+	<div class="container">
+		<h1>WP CareHub Tests</h1>
+		
+		<?php
+		run_test( 'Plugin Loaded', 'test_plugin_loaded' );
+		run_test( 'Dashboard Class Exists', 'test_dashboard_class' );
+		run_test( 'Dashboard Instantiation', 'test_dashboard_instantiation' );
+		run_test( 'Database Connection', 'test_database_connection' );
+		run_test( 'Get Admin Notes', 'test_get_admin_notes' );
+		run_test( 'Simple History Active', 'test_simple_history_active' );
+		run_test( 'AJAX Nonce Generation', 'test_nonce_generation' );
+		?>
+		
+		<h2>Manual Admin Note Test</h2>
+		<div class="testBox">
+			<h3>Test Adding Admin Note</h3>
+			<p>Click the button below to test adding an admin note via AJAX:</p>
+			<button onclick="testAddNote()">Test Add Admin Note</button>
+			<div id="test-result" style="margin-top: 10px; padding: 10px; background: #f0f0f0;"></div>
+		</div>
+		
+		<script>
+		function testAddNote() {
+			const resultDiv = document.getElementById('test-result');
+			resultDiv.innerHTML = 'Testing...';
+			
+			// Get nonce from WordPress
+			fetch('<?php echo admin_url( 'admin-ajax.php' ); ?>', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+				body: new URLSearchParams({
+					action: 'simple_history_custom_log',
+					security: '<?php echo wp_create_nonce( 'simple_history_log_nonce' ); ?>',
+					message: 'Test admin note from simple-test.php',
+					context: JSON.stringify({
+						action_type: 'Manual log',
+						test_source: 'simple-test.php'
+					})
+				})
+			})
+			.then(response => response.text())
+			.then(data => {
+				resultDiv.innerHTML = '<span style="color: green;">✓ Admin note added successfully!</span><br>Response: ' + data;
+				// Refresh the page to see if note appears in dashboard
+				setTimeout(() => {
+					if (confirm('Note added! Refresh to see if it appears in the dashboard?')) {
+						window.location.reload();
+					}
+				}, 1000);
+			})
+			.catch(error => {
+				resultDiv.innerHTML = '<span style="color: red;">✗ Error adding note: ' + error + '</span>';
+			});
+		}
+		</script>
+		<div class="testBox">
+			<h2>Manual Testing Checklist</h2>
+			<ul>
+				<li>✓ Check admin notes display correctly on dashboard</li>
+				<li>✓ Verify date filtering works (month vs 30 days)</li>
+				<li>✓ Test adding new admin notes via AJAX</li>
+				<li>✓ Verify only manual logs are shown (not plugin updates)</li>
+				<li>✓ Test with no admin notes present</li>
+			</ul>
+		</div>
 
-    </div>
+	</div>
 </body>
 </html>
