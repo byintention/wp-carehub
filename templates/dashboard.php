@@ -10,8 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Get the dashboard instance
-$dashboard = new WP_CareHub_Dashboard();
+// Get the dashboard instance from the main plugin class
+$wp_carehub = new WP_CareHub();
+$dashboard = $wp_carehub->get_dashboard();
 ?>
 
 <div class="wrap wp-carehub-wrap">

@@ -1,2 +1,11 @@
 {
+  "window.zoomLevel": 0,
+  "workbench.tree.indent": 20,
+  "workbench.statusBar.visible": true,
+  "workbench.editor.tabSizing": "shrink",
+  "workbench.sideBar.location": "left",
+  "editor.fontSize": 14,
+  "editor.lineHeight": 20,
+  "explorer.compactFolders": false,
+  "files.trimTrailingWhitespace": false
 }

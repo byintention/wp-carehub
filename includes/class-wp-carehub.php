@@ -10,6 +10,15 @@ class WP_CareHub {
 	protected $dashboard;
 
 	/**
+	 * Get the dashboard instance.
+	 *
+	 * @return WP_CareHub_Dashboard The dashboard instance.
+	 */
+	public function get_dashboard() {
+		return $this->dashboard;
+	}
+
+	/**
 	 * Initialize the class and set its properties.
 	 */
 	public function __construct() {
@@ -25,8 +34,8 @@ class WP_CareHub {
 	 * Load the required dependencies for this plugin.
 	 */
 	private function load_dependencies() {
-		$this->admin     = new WP_CareHub_Admin();
-		$this->dashboard = new WP_CareHub_Dashboard();
+		$this->admin     = new WP_CareHub_Admin('wp-carehub', WP_CAREHUB_VERSION);
+		$this->dashboard = new WP_CareHub_Dashboard('wp-carehub', WP_CAREHUB_VERSION);
 	}
 
 	/**

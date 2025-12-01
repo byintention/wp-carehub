@@ -6,22 +6,58 @@ class WP_CareHub_Dashboard {
 
 	/**
 	 * The ID of this plugin.
+	 *
+	 * @since    1.0.0
+	 * @access   private
+	 * @var      string    $plugin_name    The ID of this plugin.
 	 */
-	private $plugin_name = 'wp-carehub';
+	private $plugin_name;
+
+	/**
+	 * Initialize the class and set its properties.
+	 *
+	 * @since    1.0.0
+	 * @param    string    $plugin_name       The name of this plugin.
+	 * @param    string    $version           The version of this plugin.
+	 */
+	public function __construct( $plugin_name = null, $version = null ) {
+		// Provide safe defaults so the class can be instantiated without arguments.
+		$this->plugin_name = $plugin_name ? $plugin_name : 'wp-carehub';
+		$this->version     = $version ? $version : ( defined( 'WP_CAREHUB_VERSION' ) ? WP_CAREHUB_VERSION : '1.0.0' );
+
+		// Add AJAX handler for refreshing backups
+		add_action('wp_ajax_wp_carehub_refresh_backups', array($this, 'ajax_refresh_backups'));
+	}
 
 	/**
 	 * Add the plugin menu to the WordPress admin.
 	 */
 	public function add_admin_menu() {
+		// Add SVG icon to the menu
+		add_action('admin_head', array($this, 'add_menu_icon_style'));
+
 		add_menu_page(
 			__( 'WP CareHub', 'wp-carehub' ),    // Page title
 			__( 'CareHub', 'wp-carehub' ),       // Menu title
 			'edit_pages',                      // Capability
 			$this->plugin_name,                // Menu slug
 			array( $this, 'display_dashboard' ), // Callback function
-			'dashicons-shield',                // Icon
+			'data:image/svg+xml;base64,' . base64_encode(file_get_contents(WP_CAREHUB_PLUGIN_DIR . 'assets/images/icon.svg')), // SVG icon
 			80                                 // Position
 		);
+	}
+
+	/**
+	 * Add custom styles for the admin menu icon
+	 */
+	public function add_menu_icon_style() {
+		echo '<style>
+			#adminmenu .toplevel_page_wp-carehub .wp-menu-image img {
+				width: 20px;
+				height: 20px;
+				padding: 8px 0;
+			}
+		</style>';
 	}
 
 	/**
@@ -128,12 +164,15 @@ class WP_CareHub_Dashboard {
                     message AS note_content,
                     logger,
                     level
-                FROM {$wpdb->prefix}simple_history
-                WHERE date >= %s
-                AND date <= %s
-                AND logger = 'SimpleLogger'
-                AND level = 'info'
-                ORDER BY date DESC
+                FROM {$wpdb->prefix}simple_history sh
+                LEFT JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
+                WHERE sh.date >= %s
+                AND sh.date <= %s
+                AND sh.logger = 'SimpleLogger'
+                AND sh.level = 'info'
+                AND shc.`key` = 'action_type'
+                AND shc.value = 'Manual log'
+                ORDER BY sh.date DESC
                 LIMIT 10",
 				$start_date,
 				$end_date
@@ -377,7 +416,7 @@ class WP_CareHub_Dashboard {
 		
 			<!-- Backups -->
 			<div class="padded backups">
-				<h3><span class="dashicons dashicons-backup"></span> <?php echo esc_html( sprintf( __( 'Backups (%d)', 'wp-carehub' ), count( $backups ) ) ); ?></h3>
+				<h3><span class="dashicons dashicons-backup"></span> <?php echo esc_html( sprintf( __( 'Backups (%d)', 'wp-carehub' ), count( $backups ) ) ); ?> <button class="download-action button button-small alignright">Log manual download</button></h3>
 				<?php if ( ! empty( $backups ) ) : ?>
 					<table class="backup-list">
 						<?php foreach ( $backups as $backup ) : ?>
@@ -454,6 +493,47 @@ class WP_CareHub_Dashboard {
 			
 		</div>
 		<?php
+	}
+
+	/**
+	 * AJAX handler for refreshing the backups list
+	 *
+	 * @since 1.0.0
+	 */
+	public function ajax_refresh_backups() {
+		check_ajax_referer('wp_carehub_nonce', 'nonce');
+		
+		$period = isset($_POST['period']) ? sanitize_text_field($_POST['period']) : 'month';
+		$backups = $this->get_backups($period);
+		
+		ob_start();
+		if (!empty($backups)) : ?>
+			<table class="backup-list">
+				<?php foreach ($backups as $backup) : ?>
+					<tr>
+						<td class="date"><?php echo esc_html(date_i18n('M j, Y', strtotime($backup->date))); ?></td>
+						<td>Backup downloaded</td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+		<?php else : 
+			$period_label = $period === 'month' ? 
+				__('last calendar month', 'wp-carehub') : 
+				__('last 30 days', 'wp-carehub');
+		?>
+			<p class="no-items">
+				<?php
+				printf(
+					esc_html__('No backups found in the %s.', 'wp-carehub'),
+					esc_html($period_label)
+				);
+				?>
+			</p>
+		<?php endif;
+		
+		wp_send_json_success(array(
+			'html' => ob_get_clean()
+		));
 	}
 
 	// Add more methods for other dashboard functionality as needed.

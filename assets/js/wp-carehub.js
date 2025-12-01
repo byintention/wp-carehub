@@ -6,6 +6,7 @@
 
     // Document ready
     $(function() {
+
         // Initialize the dashboard
         initDashboard();
 
@@ -33,7 +34,8 @@
             // Add class to popup so spinner shows
             $('#intention_add_history_pop').addClass( 'iahp-submitting' );
             
-            $.ajax({
+            // Return the jqXHR so callers can use .done() / .fail() / .always().
+            return $.ajax({
                 url: simpleHistoryParams.ajaxurl,
                 method: 'POST',
                 data: {
@@ -67,12 +69,73 @@
         }
 
 
-        // Add an entry when backup download link is clicked
-        $('.download-action').click(function() {
-            console.log('download backup');
-            addSimpleHistoryEntry( 'User downloaded backup file', {
+        // Add an entry when backup download link is clicked in the backups panel
+        $('.backups').on('click', '.download-action', function(e) {
+            e.preventDefault();
+
+            var $button       = $(this);
+            var $backupsPanel = $button.closest('.backups');
+            var $backupsBody  = $backupsPanel.find('.backup-list, .no-items').first();
+
+            // If for some reason there is no table/paragraph yet, create a container
+            if (!$backupsBody.length) {
+                $backupsBody = $('<div class="backup-list"></div>').appendTo($backupsPanel);
+            }
+
+            console.log('Logging manual backup download');
+            $button.prop('disabled', true).text('Logging...');
+
+            // Add loading state only to the body (keep the header intact)
+            $backupsBody
+                .addClass('loading')
+                .html('<div class="loading-indicator"><span class="spinner is-active"></span> Refreshing...</div>');
+
+            // Log the manual download
+            addSimpleHistoryEntry('User downloaded backup file', {
                 user_id: currentUserId,
                 action_type: 'Backup downloaded'
+            }).done(function() {
+                // After logging succeeds, refresh backups in BOTH tabs (month and days)
+                ['month', 'days'].forEach(function(period) {
+                    var panelId      = period === 'month' ? '#panel-1' : '#panel-2';
+                    var $panelBackups = $(panelId + ' .backups');
+
+                    if (!$panelBackups.length) {
+                        return;
+                    }
+
+                    var $panelBody = $panelBackups.find('.backup-list, .no-items').first();
+                    if (!$panelBody.length) {
+                        $panelBody = $('<div class="backup-list"></div>').appendTo($panelBackups);
+                    }
+
+                    $.ajax({
+                        url: ajaxurl,
+                        type: 'POST',
+                        data: {
+                            action: 'wp_carehub_refresh_backups',
+                            period: period,
+                            nonce: wp_carehub_params.nonce
+                        },
+                        success: function(response) {
+                            if (response && response.success && response.data && response.data.html) {
+                                $panelBody.html(response.data.html);
+                            } else {
+                                $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
+                            }
+                        },
+                        error: function() {
+                            $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
+                        },
+                        complete: function() {
+                            // Re-enable the button after all requests finish for the clicked tab
+                            $button.prop('disabled', false).text('Log manual download');
+                        }
+                    });
+                });
+            }).fail(function() {
+                $backupsBody.html('<p class="error">Error logging download. Please try again.</p>');
+                $button.prop('disabled', false).text('Log manual download');
             });
         });
 
