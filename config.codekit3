@@ -49,6 +49,25 @@
       "oAP" : "\/.windsurf\/wp-carehub.code-workspace",
       "oF" : 0
     },
+    "\/2026-02-10-project-review.md" : {
+      "cB" : 0,
+      "cS" : 0,
+      "eF" : 1,
+      "eL" : 1,
+      "ema" : 1,
+      "eSQ" : 1,
+      "ft" : 4096,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/2026-02-10-project-review.html",
+      "oF" : 0,
+      "oFM" : 0,
+      "oS" : 0,
+      "pHT" : 0,
+      "pME" : 1,
+      "rFN" : 0,
+      "uCM" : 0
+    },
     "\/assets\/css\/wp-carehub-min.css" : {
       "aP" : 1,
       "bl" : 0,
@@ -149,6 +168,33 @@
       "oA" : 0,
       "oAP" : "\/includes\/class-wp-carehub.php",
       "oF" : 0
+    },
+    "\/overview.html" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/overview.html",
+      "oF" : 0
+    },
+    "\/overview.md" : {
+      "cB" : 0,
+      "cS" : 0,
+      "eF" : 1,
+      "eL" : 1,
+      "ema" : 1,
+      "eSQ" : 1,
+      "ft" : 4096,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/overview.html",
+      "oF" : 0,
+      "oFM" : 0,
+      "oS" : 0,
+      "pHT" : 0,
+      "pME" : 1,
+      "rFN" : 0,
+      "uCM" : 0
     },
     "\/phpunit.xml" : {
       "cB" : 0,

@@ -10,7 +10,7 @@
         // Initialize the dashboard
         initDashboard();
 
-        $('#wp-admin-bar-intention_add_history_log').css('opacity','1');
+        $('#wp-admin-bar-intention_add_history_log .ab-sub-wrapper').css('opacity','1');
 	
         // Get user name from WordPress toolbar code.
         //const matches = document.body.className.match(/logged-in-(\d+)/);
@@ -69,35 +69,25 @@
         }
 
 
-        // Add an entry when backup download link is clicked in the backups panel
-        $('.backups').on('click', '.download-action', function(e) {
+        // Log manual download from admin bar child item.
+        $('#wp-admin-bar-carehub_log_download a').on('click', function(e) {
             e.preventDefault();
 
-            var $button       = $(this);
-            var $backupsPanel = $button.closest('.backups');
-            var $backupsBody  = $backupsPanel.find('.backup-list, .no-items').first();
+            var $link = $(this);
+            var originalText = $link.text();
+            $link.text('Logging...');
 
-            // If for some reason there is no table/paragraph yet, create a container
-            if (!$backupsBody.length) {
-                $backupsBody = $('<div class="backup-list"></div>').appendTo($backupsPanel);
-            }
-
-            console.log('Logging manual backup download');
-            $button.prop('disabled', true).text('Logging...');
-
-            // Add loading state only to the body (keep the header intact)
-            $backupsBody
-                .addClass('loading')
-                .html('<div class="loading-indicator"><span class="spinner is-active"></span> Refreshing...</div>');
-
-            // Log the manual download
+            // Log the manual download.
             addSimpleHistoryEntry('User downloaded backup file', {
                 user_id: currentUserId,
                 action_type: 'Backup downloaded'
             }).done(function() {
-                // After logging succeeds, refresh backups in BOTH tabs (month and days)
+                $link.text('Logged!');
+                setTimeout(function() { $link.text(originalText); }, 1500);
+
+                // Refresh backups in BOTH tabs (month and days).
                 ['month', 'days'].forEach(function(period) {
-                    var panelId      = period === 'month' ? '#panel-1' : '#panel-2';
+                    var panelId       = period === 'month' ? '#panel-1' : '#panel-2';
                     var $panelBackups = $(panelId + ' .backups');
 
                     if (!$panelBackups.length) {
@@ -126,30 +116,25 @@
                         },
                         error: function() {
                             $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
-                        },
-                        complete: function() {
-                            // Re-enable the button after all requests finish for the clicked tab
-                            $button.prop('disabled', false).text('Log manual download');
                         }
                     });
                 });
             }).fail(function() {
-                $backupsBody.html('<p class="error">Error logging download. Please try again.</p>');
-                $button.prop('disabled', false).text('Log manual download');
+                $link.text('Error — try again');
+                setTimeout(function() { $link.text(originalText); }, 2000);
             });
         });
 
 
-        // Code to add a log item to Simple History manually
-        
-        // Open popup when admin top bar button is clicked
-        $('#wp-admin-bar-intention_add_history_log a').click(function() {
-            // Reset styles from previous use
+        // Open admin note popup from admin bar child item.
+        $('#wp-admin-bar-carehub_add_note a').on('click', function(e) {
+            e.preventDefault();
+            // Reset styles from previous use.
             $('#intention_add_history_pop').removeClass( 'iahp-success' );
             $('#intention_add_history_pop textarea').val( '' );
             $('#intention_add_history_pop .iahp-response').html( '' );
             $('#intention_add_history_pop').removeClass( 'iahp-error' );
-            // Show popup
+            // Show popup.
             $('#intention_add_history_pop').addClass('iahp-active');
         });
 

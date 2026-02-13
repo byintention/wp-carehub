@@ -26,23 +26,23 @@ class WP_CareHub_Admin {
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
-	 * @param    string    $plugin_name       The name of this plugin.
-	 * @param    string    $version    The version of this plugin.
+	 * @param    string $plugin_name       The name of this plugin.
+	 * @param    string $version    The version of this plugin.
 	 */
 	public function __construct( $plugin_name, $version ) {
 		$this->plugin_name = $plugin_name;
-		$this->version = $version;
+		$this->version     = $version;
 	}
 
 	/**
 	 * Register the stylesheets for the admin area.
 	 */
 	public function enqueue_styles() {
-		// Only load on our plugin pages
+		// Only load on our plugin pages.
 		// $screen = get_current_screen();
 		// if (strpos($screen->base, 'wp-carehub') === false) {
 		// return;
-		// }
+		// } // End screen check.
 
 		wp_enqueue_style(
 			'wp-carehub-admin',
@@ -62,24 +62,28 @@ class WP_CareHub_Admin {
 		wp_enqueue_script(
 			'wp-carehub-admin',
 			WP_CAREHUB_PLUGIN_URL . 'assets/js/wp-carehub.js',
-			array('jquery'),
+			array( 'jquery' ),
 			$this->version,
 			true
 		);
 
-		// Localize the script with AJAX URL and nonce for backup refresh
-		wp_localize_script('wp-carehub-admin', 'wp_carehub_params', array(
-			'ajaxurl' => admin_url('admin-ajax.php'),
-			'nonce' => wp_create_nonce('wp_carehub_nonce')
-		));
+		// Localize the script with AJAX URL and nonce for backup refresh.
+		wp_localize_script(
+			'wp-carehub-admin',
+			'wp_carehub_params',
+			array(
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'wp_carehub_nonce' ),
+			)
+		);
 
-		// Keep the existing simpleHistoryParams for backward compatibility
+		// Keep the existing simpleHistoryParams for backward compatibility.
 		wp_localize_script(
 			'wp-carehub-admin',
 			'simpleHistoryParams',
 			array(
-				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce'   => wp_create_nonce('simple_history_log_nonce'),
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'simple_history_log_nonce' ),
 			)
 		);
 	}

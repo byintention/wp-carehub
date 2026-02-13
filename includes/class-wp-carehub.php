@@ -26,7 +26,7 @@ class WP_CareHub {
 		$this->set_locale();
 		$this->define_admin_hooks();
 
-		// Activation and deactivation hooks
+		// Activation and deactivation hooks.
 		register_activation_hook( WP_CAREHUB_PLUGIN_FILE, array( $this, 'activate' ) );
 	}
 
@@ -34,8 +34,8 @@ class WP_CareHub {
 	 * Load the required dependencies for this plugin.
 	 */
 	private function load_dependencies() {
-		$this->admin     = new WP_CareHub_Admin('wp-carehub', WP_CAREHUB_VERSION);
-		$this->dashboard = new WP_CareHub_Dashboard('wp-carehub', WP_CAREHUB_VERSION);
+		$this->admin     = new WP_CareHub_Admin( 'wp-carehub', WP_CAREHUB_VERSION );
+		$this->dashboard = new WP_CareHub_Dashboard( 'wp-carehub', WP_CAREHUB_VERSION );
 	}
 
 	/**
@@ -53,24 +53,24 @@ class WP_CareHub {
 	 * Register all of the hooks related to the admin area functionality.
 	 */
 	private function define_admin_hooks() {
-		// Enqueue admin styles and scripts
+		// Enqueue admin styles and scripts.
 		add_action( 'admin_enqueue_scripts', array( $this->admin, 'enqueue_styles' ) );
 		add_action( 'admin_enqueue_scripts', array( $this->admin, 'enqueue_scripts' ) );
 
-		// Enqueue front end styles and scripts
+		// Enqueue front end styles and scripts.
 		add_action( 'wp_enqueue_scripts', array( $this->admin, 'enqueue_styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $this->admin, 'enqueue_scripts' ) );
 
-		// Add admin menu
+		// Add admin menu.
 		add_action( 'admin_menu', array( $this->dashboard, 'add_admin_menu' ) );
 
-		// Add admin bar menu
+		// Add admin bar menu.
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar_item' ), 500 );
 
-		// Add admin note popup to admin footer
+		// Add admin note popup to admin footer.
 		add_filter( 'admin_footer', array( $this, 'intention_add_history_pop' ) );
 
-		// Add admin note popup to front end footer in case site has admin bar there
+		// Add admin note popup to front end footer in case site has admin bar there.
 		add_filter( 'wp_footer', array( $this, 'intention_add_history_pop' ) );
 
 		// Handle Ajax request for logged-in users.
@@ -79,7 +79,7 @@ class WP_CareHub {
 		// Handle Ajax request for non-logged-in users.
 		add_action( 'wp_ajax_nopriv_simple_history_custom_log', array( $this, 'simple_history_custom_log' ) );
 
-		// Add settings link to plugins page
+		// Add settings link to plugins page.
 		$plugin_basename = plugin_basename( dirname( __DIR__ ) . '/wp-carehub.php' );
 		add_filter( 'plugin_action_links_' . $plugin_basename, array( $this, 'add_action_links' ) );
 	}
@@ -87,7 +87,7 @@ class WP_CareHub {
 	/**
 	 * Add settings action link to the plugins page.
 	 */
-	// not currently used - TBC
+	// Not currently used - TBC.
 	public function add_action_links( $links ) {
 		$settings_link = array(
 			'<a href="' . admin_url( 'admin.php?page=wp-carehub' ) . '">' . __( 'Dashboard', 'wp-carehub' ) . '</a>',
@@ -98,10 +98,10 @@ class WP_CareHub {
 
 	// AJAX Handler for manual Simple History logs.
 	function simple_history_custom_log() {
-		// Verify nonce
+		// Verify nonce.
 		check_ajax_referer( 'simple_history_log_nonce', 'security' );
 
-		// Rest of the logging logic
+		// Rest of the logging logic.
 		$message = sanitize_text_field( $_POST['message'] ?? '' );
 		$context = isset( $_POST['context'] ) ?
 			json_decode( stripslashes( $_POST['context'] ), true ) :
@@ -134,15 +134,45 @@ class WP_CareHub {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		// Parent item with SVG icon matching the sidebar menu.
+		$svg_icon = file_get_contents( WP_CAREHUB_PLUGIN_DIR . 'assets/images/icon.svg' );
+		$svg_icon = str_replace( '#00D581', '#a0a5aa', $svg_icon );
+		$icon_img = '<img src="data:image/svg+xml;base64,' . base64_encode( $svg_icon ) . '" class="carehub-bar-icon" alt="" />';
+
 		$admin_bar->add_menu(
 			array(
-				'id'     => 'intention_add_history_log',
-				'parent' => null,
-				'group'  => null,
-				'title'  => 'Add admin note', // you can use img tag with image link. it will show the image icon Instead of the title.
+				'id'    => 'intention_add_history_log',
+				'title' => $icon_img . __( 'CareHub', 'wp-carehub' ),
+				'href'  => '#',
+				'meta'  => array(
+					'title' => __( 'CareHub quick actions', 'wp-carehub' ),
+				),
+			)
+		);
+
+		// Child: Add admin note.
+		$admin_bar->add_menu(
+			array(
+				'id'     => 'carehub_add_note',
+				'parent' => 'intention_add_history_log',
+				'title'  => __( 'Add admin note', 'wp-carehub' ),
 				'href'   => '#',
 				'meta'   => array(
-					'title' => __( 'Add an item to Simple History', 'textdomain' ), // This title will show on hover
+					'title' => __( 'Add an item to Simple History', 'wp-carehub' ),
+				),
+			)
+		);
+
+		// Child: Log manual download.
+		$admin_bar->add_menu(
+			array(
+				'id'     => 'carehub_log_download',
+				'parent' => 'intention_add_history_log',
+				'title'  => __( 'Log manual download', 'wp-carehub' ),
+				'href'   => '#',
+				'meta'   => array(
+					'title' => __( 'Log a manual backup download', 'wp-carehub' ),
 				),
 			)
 		);
@@ -152,7 +182,7 @@ class WP_CareHub {
 	/**
 	 * Add a popup for a manual entry to Simple History logs.
 	 */
-	// TO-DO - check if simple history is installed
+	// TO-DO - check if simple history is installed.
 	function intention_add_history_pop() {
 		echo '<div id="intention_add_history_pop" class="white padded">';
 		echo '<h3>Add an admin note</h3>';
@@ -185,6 +215,6 @@ class WP_CareHub {
 	 * Run the loader to execute all of the hooks with WordPress.
 	 */
 	public function run() {
-		// Plugin initialization code can go here
+		// Plugin initialization code can go here.
 	}
 }

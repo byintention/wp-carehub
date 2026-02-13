@@ -10,16 +10,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Get the dashboard instance from the main plugin class
-$wp_carehub = new WP_CareHub();
-$dashboard = $wp_carehub->get_dashboard();
+// Ensure plugin functions are loaded for helper checks.
+if ( ! function_exists( 'is_plugin_active' ) ) {
+	include_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+
+// Get the dashboard instance from the main plugin class.
+$wp_carehub = function_exists( 'wp_carehub' ) ? wp_carehub() : null;
+$dashboard  = $wp_carehub ? $wp_carehub->get_dashboard() : null;
+
+if ( ! $dashboard ) {
+	return;
+}
 ?>
 
 <div class="wrap wp-carehub-wrap">
 	<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 	
 	<?php
-	// Check if Simple History is active
+	// Check if Simple History is active.
 	$simple_history_active = is_plugin_active( 'simple-history/index.php' ) || is_plugin_active( 'simple-history/simple-history.php' );
 
 	if ( ! $simple_history_active ) {
@@ -70,12 +79,12 @@ $dashboard = $wp_carehub->get_dashboard();
 		<p class="info"><span class="dashicons dashicons-info"></span> Firewall blocks are only stored for 30 days</p>
 		<?php
 		global $wpdb;
-		// Query to get blocked IPs, their timestamps, and country codes
-		// Check if the table exists
+		// Query to get blocked IPs, their timestamps, and country codes.
+		// Check if the table exists.
 		$table_name   = $wpdb->prefix . 'wfblockediplog';
 		$table_exists = $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" );
 		if ( $table_exists ) {
-			// Table exists, proceed with the query
+			// Table exists, proceed with the query.
 			$results = $wpdb->get_results(
 				"
 				SELECT ip, countryCode as country_code, SUM(blockCount) as total_block_count 
@@ -85,15 +94,15 @@ $dashboard = $wp_carehub->get_dashboard();
 				LIMIT 5
 			"
 			);
-			// Check if results are returned
+			// Check if results are returned.
 			if ( $results ) {
 				echo '<table class="firewallBlockTable">';
 				echo '<tr><th class="leftText">IP address</th><th>Country</th><th>Blocks</th></tr>';
 				foreach ( $results as $row ) {
-					// print_r($results);
+					// phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- Debug print_r disabled.
 					$ipv6_address = inet_ntop( $row->ip );
 					echo '<tr>';
-					// Output the IP address, formatted date, and country code
+					// Output the IP address, formatted date, and country code.
 					echo '<td class="leftText">' . esc_html( str_replace( '::ffff:', '', $ipv6_address ) ) . '</td><td><span class="country wf-flag wf-flag-' . esc_html( strtolower( $row->country_code ) ) . '"  title="' . esc_html( $row->country_code ) . '" style="font-size:0;">' . esc_html( $row->country_code ) .
 						'</span></td><td>' . esc_html( $row->total_block_count ) . '</td>';
 					echo '</tr>';
@@ -103,9 +112,9 @@ $dashboard = $wp_carehub->get_dashboard();
 				echo 'No blocked IPs found.';
 			}
 		} else {
-			// Handle the case where the table does not exist
-			$results = array(); // or handle the error as needed
-			// You can also log an error message or display a user-friendly message
+			// Handle the case where the table does not exist.
+			$results = array(); // Or handle the error as needed.
+			// You can also log an error message or display a user-friendly message.
 			error_log( "Table $table_name does not exist." );
 			echo '<div class="info"><span class="dashicons dashicons-info"></span> Please install the WordFence plugin to see hackers blocked</div>';
 		}
@@ -116,7 +125,7 @@ $dashboard = $wp_carehub->get_dashboard();
 </div>
 
 <?php
-// Add tab functionality if not already added by the dashboard class
+// Add tab functionality if not already added by the dashboard class.
 if ( ! method_exists( 'WP_CareHub_Dashboard', 'display_panel_content' ) ) {
 	add_action(
 		'admin_footer',

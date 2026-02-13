@@ -97,17 +97,6 @@
   .backups {
     position: relative;
     
-    button {
-      font-weight: normal;
-      position: relative;
-      top: -5px;
-      
-      &[disabled] {
-        opacity: 0.7;
-        cursor: not-allowed;
-      }
-    }
-    
     .loading-indicator {
       padding: 20px;
       text-align: center;
@@ -196,14 +185,43 @@
 }
 
 #wpadminbar #wp-admin-bar-intention_add_history_log {
-	opacity: 0;
-	transition: all 0.2s linear;
-	a:before {
-		content: "\f464";
-		font-family: dashicons;
-		top: 2px;
-		margin-right: 3px;
+	
+	.carehub-bar-icon {
+		display: inline-block;
+		height: 16px;
+		margin-right: 6px;
+		vertical-align: text-top;
+		width: 16px;
 	}
+  .ab-sub-wrapper {
+    opacity: 0;
+	  transition: all 0.2s linear;
+  }
+  ul a {
+    box-sizing: border-box;
+    height: auto;
+    min-width: 200px;
+    padding-bottom: 5px;
+    padding-top: 5px;
+  }
+}
+#adminmenu .toplevel_page_wp-carehub div.wp-menu-image.svg {
+	background-size: 16px;
+}
+#wpadminbar #wp-admin-bar-carehub_add_note a:before {
+	content: "\f464";
+	font-family: dashicons;
+	font-size: 16px;
+	margin-right: 4px;
+	vertical-align: middle;
+}
+#wpadminbar #wp-admin-bar-carehub_log_download a:before {
+	content: "\f316";
+	font-family: dashicons;
+	font-size: 16px;
+	margin-right: 4px;
+	vertical-align: middle;
+  top: 3px;
 }
 
 #intention_add_history_pop {
@@ -217,8 +235,8 @@
 		box-shadow: 0 0 10px rgba(0,0,0,0.1);
 		display: block;
 		position: absolute;
-		top: 50px;
-		right: 20px;
+		  top: 50px;
+		  left: 30%;
 		z-index: 999;
 	}
 	h3 {

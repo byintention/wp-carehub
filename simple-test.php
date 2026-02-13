@@ -1,10 +1,12 @@
 <?php
 /**
- * Simple test runner for WP CareHub
+ * Simple test runner for WP CareHub.
  * Run this directly in your browser: http://demosite.local/wp-content/plugins/wp-carehub/simple-test.php
+ *
+ * @package WP_CareHub
  */
 
-// Load WordPress
+// Load WordPress.
 $wp_base = dirname( dirname( dirname( __DIR__ ) ) ) . '/wp-load.php';
 if ( file_exists( $wp_base ) ) {
 	require_once $wp_base;
@@ -21,10 +23,16 @@ if ( file_exists( $wp_base ) ) {
 	}
 }
 
-// Load the plugin
+// Load the plugin.
 require_once __DIR__ . '/wp-carehub.php';
 
-// Simple test functions
+// Simple test functions.
+/**
+ * Run a named test and render the result.
+ *
+ * @param string   $test_name     Human-readable test label.
+ * @param callable $test_function Callback that returns truthy on success.
+ */
 function run_test( $test_name, $test_function ) {
 	echo "<div class='testBox'>";
 	echo "<h3>$test_name</h3>";
@@ -43,32 +51,52 @@ function run_test( $test_name, $test_function ) {
 	echo '</div>';
 }
 
-// Test 1: Check if plugin is loaded
+// Test 1: Check if plugin is loaded.
+/**
+ * Assert the main plugin class exists.
+ *
+ * @return bool
+ */
 function test_plugin_loaded() {
 	return class_exists( 'WP_CareHub' );
 }
 
-// Test 2: Check if dashboard class exists
+// Test 2: Check if dashboard class exists.
+/**
+ * Assert the dashboard class exists.
+ *
+ * @return bool
+ */
 function test_dashboard_class() {
 	return class_exists( 'WP_CareHub_Dashboard' );
 }
 
-// Test 3: Test dashboard instantiation
+// Test 3: Test dashboard instantiation.
+/**
+ * Instantiate dashboard class and verify instance.
+ *
+ * @return bool
+ */
 function test_dashboard_instantiation() {
 	$dashboard = new WP_CareHub_Dashboard();
 	return $dashboard instanceof WP_CareHub_Dashboard;
 }
 
-// Test 4: Test get_admin_notes method
+// Test 4: Test get_admin_notes method.
+/**
+ * Verify admin note retrieval handles available tables.
+ *
+ * @return bool
+ */
 function test_get_admin_notes() {
 	global $wpdb;
 
-	// Check if simple_history table exists
+	// Check if simple_history table exists.
 	$table_name   = $wpdb->prefix . 'simple_history';
 	$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) );
 
 	if ( ! $table_exists ) {
-		echo 'Note: simple_history table not found, skipping get_admin_notes test';
+		echo 'Note: simple_history table not found, skipping get_admin_notes test.';
 		return true;
 	}
 
@@ -77,25 +105,40 @@ function test_get_admin_notes() {
 	return is_array( $notes );
 }
 
-// Test 5: Test database connection
+// Test 5: Test database connection.
+/**
+ * Ensure database connection returns table list.
+ *
+ * @return bool
+ */
 function test_database_connection() {
 	global $wpdb;
 	$tables = $wpdb->get_col( 'SHOW TABLES' );
 	return is_array( $tables );
 }
 
-// Test 6: Test Simple History plugin is active
+// Test 6: Test Simple History plugin is active.
+/**
+ * Confirm the Simple History plugin is active.
+ *
+ * @return bool
+ */
 function test_simple_history_active() {
 	return is_plugin_active( 'simple-history/index.php' );
 }
 
-// Test 7: Test AJAX nonce generation
+// Test 7: Test AJAX nonce generation.
+/**
+ * Ensure the Simple History nonce can be generated.
+ *
+ * @return bool
+ */
 function test_nonce_generation() {
 	$nonce = wp_create_nonce( 'simple_history_log_nonce' );
 	return ! empty( $nonce );
 }
 
-// Run tests
+// Run tests.
 ?>
 <!DOCTYPE html>
 <html>

@@ -15,13 +15,13 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-// Define plugin constants
+// Define plugin constants.
 define( 'WP_CAREHUB_VERSION', '0.2.3' );
 define( 'WP_CAREHUB_PLUGIN_FILE', __FILE__ );
 define( 'WP_CAREHUB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_CAREHUB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
-// Create required directories if they don't exist
+// Create required directories if they don't exist.
 $directories = array(
 	WP_CAREHUB_PLUGIN_DIR . 'includes',
 	WP_CAREHUB_PLUGIN_DIR . 'assets/css',
@@ -35,22 +35,41 @@ foreach ( $directories as $dir ) {
 	}
 }
 
-// Include required files
+// Include required files.
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub.php';
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub-admin.php';
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub-dashboard.php';
 
-// Initialize the plugin
+// Initialize the plugin.
 function wp_carehub_init() {
-	$plugin = new WP_CareHub();
-	$plugin->run();
+	global $wp_carehub_instance;
+
+	if ( ! isset( $wp_carehub_instance ) ) {
+		$wp_carehub_instance = new WP_CareHub();
+		$wp_carehub_instance->run();
+	}
 }
 add_action( 'plugins_loaded', 'wp_carehub_init' );
 
-// Add Gitea update checker
+/**
+ * Helper to fetch the main plugin instance.
+ *
+ * @return WP_CareHub|null
+ */
+function wp_carehub() {
+	global $wp_carehub_instance;
+
+	if ( ! isset( $wp_carehub_instance ) ) {
+		return null;
+	}
+
+	return $wp_carehub_instance;
+}
+
+// Add Gitea update checker.
 add_filter( 'site_transient_update_plugins', 'wp_carehub_check_for_updates' );
 function wp_carehub_check_for_updates( $transient ) {
-	// Debug log
+	// Debug log.
 	if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
 		error_log( '=== WP CareHub Update Check ===' );
 		error_log( 'Current version: ' . WP_CAREHUB_VERSION );
@@ -77,7 +96,7 @@ function wp_carehub_check_for_updates( $transient ) {
 		error_log( 'Checking for updates. Current version: ' . $plugin_current_version );
 	}
 
-	// Get the latest release from Gitea API
+	// Get the latest release from Gitea API.
 	$api_url  = 'https://gitea.com/api/v1/repos/byintention/wp-carehub/releases/latest';
 	$response = wp_remote_get(
 		$api_url,
@@ -106,7 +125,7 @@ function wp_carehub_check_for_updates( $transient ) {
 		$release = json_decode( $response_body );
 
 		if ( ! empty( $release->tag_name ) ) {
-			// Normalize versions for comparison
+			// Normalize versions for comparison.
 			$remote_version  = ltrim( $release->tag_name, 'v' );
 			$current_version = ltrim( $plugin_current_version, 'v' );
 
@@ -119,7 +138,7 @@ function wp_carehub_check_for_updates( $transient ) {
 			if ( version_compare( $current_version, $remote_version, '<' ) ) {
 				$plugin_data = get_plugin_data( WP_CAREHUB_PLUGIN_FILE );
 
-				// Use the zipball_url from Gitea API
+				// Use the zipball_url from Gitea API.
 				$download_url = $release->zipball_url;
 
 				if ( ! empty( $download_url ) ) {
@@ -153,7 +172,7 @@ function wp_carehub_check_for_updates( $transient ) {
 	return $transient;
 }
 
-// Add plugin information to the details popup
+// Add plugin information to the details popup.
 add_filter( 'plugins_api', 'wp_carehub_plugin_info', 20, 3 );
 function wp_carehub_plugin_info( $res, $action, $args ) {
 	if ( 'plugin_information' !== $action ) {
