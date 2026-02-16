@@ -39,6 +39,7 @@ foreach ( $directories as $dir ) {
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub.php';
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub-admin.php';
 require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub-dashboard.php';
+require_once WP_CAREHUB_PLUGIN_DIR . 'includes/class-wp-carehub-email.php';
 
 // Initialize the plugin.
 function wp_carehub_init() {
@@ -50,6 +51,13 @@ function wp_carehub_init() {
 	}
 }
 add_action( 'plugins_loaded', 'wp_carehub_init' );
+
+// Initialize the email cron hook.
+WP_CareHub_Email::init();
+
+// Schedule / unschedule the monthly email on activation / deactivation.
+register_activation_hook( __FILE__, array( 'WP_CareHub_Email', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'WP_CareHub_Email', 'deactivate' ) );
 
 /**
  * Helper to fetch the main plugin instance.

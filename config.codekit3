@@ -92,6 +92,19 @@
       "oF" : 0,
       "pg" : 0
     },
+    "\/assets\/images\/icon-carehub-email.png" : {
+      "ft" : 32768,
+      "iS" : 4379,
+      "oA" : 0,
+      "oAP" : "\/assets\/images\/icon-carehub-email.png",
+      "oF" : 0,
+      "oIPL" : 0,
+      "opt" : 0,
+      "oT" : 1,
+      "ou" : "lpckwebp-none",
+      "q" : 90,
+      "rq" : 75
+    },
     "\/assets\/images\/icon.svg" : {
       "ft" : 2097152,
       "miP" : 0,
@@ -159,6 +172,14 @@
       "hM" : 0,
       "oA" : 0,
       "oAP" : "\/includes\/class-wp-carehub-dashboard.php",
+      "oF" : 0
+    },
+    "\/includes\/class-wp-carehub-email.php" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/includes\/class-wp-carehub-email.php",
       "oF" : 0
     },
     "\/includes\/class-wp-carehub.php" : {

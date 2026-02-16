@@ -126,6 +126,36 @@
         });
 
 
+        // Send test summary email from admin bar child item.
+        $('#wp-admin-bar-carehub_test_email a').on('click', function(e) {
+            e.preventDefault();
+
+            var $link = $(this);
+            var originalText = $link.text();
+            $link.text('Sending...');
+
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: {
+                    action: 'wp_carehub_send_test_email',
+                    nonce: wp_carehub_params.nonce
+                },
+                success: function(response) {
+                    if (response && response.success) {
+                        $link.text('Sent!');
+                    } else {
+                        $link.text('Error — try again');
+                    }
+                    setTimeout(function() { $link.text(originalText); }, 2000);
+                },
+                error: function() {
+                    $link.text('Error — try again');
+                    setTimeout(function() { $link.text(originalText); }, 2000);
+                }
+            });
+        });
+
         // Open admin note popup from admin bar child item.
         $('#wp-admin-bar-carehub_add_note a').on('click', function(e) {
             e.preventDefault();

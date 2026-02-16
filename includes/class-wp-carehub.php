@@ -79,6 +79,9 @@ class WP_CareHub {
 		// Handle Ajax request for non-logged-in users.
 		add_action( 'wp_ajax_nopriv_simple_history_custom_log', array( $this, 'simple_history_custom_log' ) );
 
+		// Handle AJAX request for sending test summary email.
+		add_action( 'wp_ajax_wp_carehub_send_test_email', array( $this, 'ajax_send_test_email' ) );
+
 		// Add settings link to plugins page.
 		$plugin_basename = plugin_basename( dirname( __DIR__ ) . '/wp-carehub.php' );
 		add_filter( 'plugin_action_links_' . $plugin_basename, array( $this, 'add_action_links' ) );
@@ -124,7 +127,20 @@ class WP_CareHub {
 		wp_die();
 	}
 
+	/**
+	 * AJAX handler for sending a test monthly summary email.
+	 */
+	public function ajax_send_test_email() {
+		check_ajax_referer( 'wp_carehub_nonce', 'nonce' );
 
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'Unauthorised.', 403 );
+		}
+
+		WP_CareHub_Email::send_monthly_summary();
+
+		wp_send_json_success( array( 'message' => 'Test email sent.' ) );
+	}
 
 	/**
 	 * Add a new button to WP admin top bar.
@@ -173,6 +189,19 @@ class WP_CareHub {
 				'href'   => '#',
 				'meta'   => array(
 					'title' => __( 'Log a manual backup download', 'wp-carehub' ),
+				),
+			)
+		);
+
+		// Child: Send test summary email.
+		$admin_bar->add_menu(
+			array(
+				'id'     => 'carehub_test_email',
+				'parent' => 'intention_add_history_log',
+				'title'  => __( 'Send test email', 'wp-carehub' ),
+				'href'   => '#',
+				'meta'   => array(
+					'title' => __( 'Send a test monthly summary email', 'wp-carehub' ),
 				),
 			)
 		);

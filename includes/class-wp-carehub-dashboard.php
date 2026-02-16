@@ -543,4 +543,47 @@ class WP_CareHub_Dashboard {
 		);
 	}
 
+	/**
+	 * Get top firewall blocks from Wordfence.
+	 *
+	 * @param int $limit Maximum number of results to return.
+	 * @return array Array of firewall block records.
+	 */
+	public function get_firewall_blocks( $limit = 5 ) {
+		global $wpdb;
+
+		$table_name   = $wpdb->prefix . 'wfblockediplog';
+		$table_exists = $wpdb->get_var(
+			$wpdb->prepare(
+				'SHOW TABLES LIKE %s',
+				$table_name
+			)
+		);
+
+		if ( empty( $table_exists ) ) {
+			return array();
+		}
+
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ip, countryCode AS country_code, SUM(blockCount) AS total_block_count
+				FROM {$wpdb->prefix}wfblockediplog
+				GROUP BY ip, countryCode
+				ORDER BY total_block_count DESC
+				LIMIT %d",
+				$limit
+			)
+		);
+
+		if ( ! is_array( $results ) ) {
+			return array();
+		}
+
+		// Resolve IP addresses from binary to human-readable.
+		foreach ( $results as $row ) {
+			$row->ip_address = str_replace( '::ffff:', '', inet_ntop( $row->ip ) );
+		}
+
+		return $results;
+	}
 }
