@@ -159,6 +159,11 @@ function wp_carehub_check_for_updates( $transient ) {
 						'package'       => $download_url,
 						'tested'        => get_bloginfo( 'version' ),
 						'compatibility' => array(),
+						'icons'         => array(
+							'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
+							'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+							'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+						),
 					);
 
 					if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
@@ -207,6 +212,11 @@ function wp_carehub_plugin_info( $res, $action, $args ) {
 			'requires'       => '5.6',
 			'requires_php'   => '7.4',
 			'tested'         => get_bloginfo( 'version' ),
+			'icons'          => array(
+				'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
+				'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+				'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+			),
 		);
 	}
 

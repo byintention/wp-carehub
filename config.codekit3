@@ -127,6 +127,19 @@
       "oF" : 0,
       "pg" : 0
     },
+    "\/assets\/images\/icon-256x256.png" : {
+      "ft" : 32768,
+      "iS" : 9648,
+      "oA" : 0,
+      "oAP" : "\/assets\/images\/icon-256x256.png",
+      "oF" : 0,
+      "oIPL" : 0,
+      "opt" : 0,
+      "oT" : 1,
+      "ou" : "lpckwebp-none",
+      "q" : 90,
+      "rq" : 75
+    },
     "\/assets\/images\/icon-carehub-email.png" : {
       "ft" : 32768,
       "iS" : 4379,
