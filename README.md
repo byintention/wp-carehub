@@ -58,6 +58,12 @@ The main dashboard provides an overview of your site's activity, including:
 - **Last Calendar Month**: View activity from the previous calendar month
 - **Last 30 Days**: View activity from the past 30 days
 
+### Email Summary
+
+The email summary feature allows you to receive a monthly email with a summary of the updates, admin notes, and security activity on your site. This sends on the 1st of each month, showing the last calendar month of activity. 
+
+Recipient emails can be set in wp-config.php using the `WP_CAREHUB_EMAIL_RECIPIENTS` constant, and it sends to the site admin contact if no recipients are specified in wp-config.php.
+
 ## Frequently Asked Questions
 
 ### Why don't I see any update history?
@@ -79,6 +85,10 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 3. Security Overview - Monitor security events
 
 ## Changelog
+
+### 0.3.0
+* Added email summary functionality
+* Inline comments fixed as per WPCS  
 
 ### 0.2.0
 * Added auto update functionality 

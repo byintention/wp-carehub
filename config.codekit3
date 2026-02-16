@@ -25,6 +25,14 @@
       "oAP" : "\/.gitea\/workflows\/release.yml",
       "oF" : 0
     },
+    "\/.gitignore" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.gitignore",
+      "oF" : 0
+    },
     "\/.nova\/Configuration.json" : {
       "ft" : 524288,
       "oA" : 1,
@@ -41,15 +49,7 @@
       "oO" : 1,
       "oS" : 1
     },
-    "\/.windsurf\/wp-carehub.code-workspace" : {
-      "cB" : 0,
-      "ft" : 8192,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/.windsurf\/wp-carehub.code-workspace",
-      "oF" : 0
-    },
-    "\/2026-02-10-project-review.md" : {
+    "\/.windsurf\/2026-02-10-project-review.md" : {
       "cB" : 0,
       "cS" : 0,
       "eF" : 1,
@@ -59,7 +59,7 @@
       "ft" : 4096,
       "hM" : 0,
       "oA" : 0,
-      "oAP" : "\/2026-02-10-project-review.html",
+      "oAP" : "\/.windsurf\/2026-02-10-project-review.html",
       "oF" : 0,
       "oFM" : 0,
       "oS" : 0,
@@ -67,6 +67,41 @@
       "pME" : 1,
       "rFN" : 0,
       "uCM" : 0
+    },
+    "\/.windsurf\/overview.html" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.windsurf\/overview.html",
+      "oF" : 0
+    },
+    "\/.windsurf\/overview.md" : {
+      "cB" : 0,
+      "cS" : 0,
+      "eF" : 1,
+      "eL" : 1,
+      "ema" : 1,
+      "eSQ" : 1,
+      "ft" : 4096,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.windsurf\/overview.html",
+      "oF" : 0,
+      "oFM" : 0,
+      "oS" : 0,
+      "pHT" : 0,
+      "pME" : 1,
+      "rFN" : 0,
+      "uCM" : 0
+    },
+    "\/.windsurf\/wp-carehub.code-workspace" : {
+      "cB" : 0,
+      "ft" : 8192,
+      "hM" : 0,
+      "oA" : 0,
+      "oAP" : "\/.windsurf\/wp-carehub.code-workspace",
+      "oF" : 0
     },
     "\/assets\/css\/wp-carehub-min.css" : {
       "aP" : 1,
@@ -190,33 +225,6 @@
       "oAP" : "\/includes\/class-wp-carehub.php",
       "oF" : 0
     },
-    "\/overview.html" : {
-      "cB" : 0,
-      "ft" : 8192,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/overview.html",
-      "oF" : 0
-    },
-    "\/overview.md" : {
-      "cB" : 0,
-      "cS" : 0,
-      "eF" : 1,
-      "eL" : 1,
-      "ema" : 1,
-      "eSQ" : 1,
-      "ft" : 4096,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/overview.html",
-      "oF" : 0,
-      "oFM" : 0,
-      "oS" : 0,
-      "pHT" : 0,
-      "pME" : 1,
-      "rFN" : 0,
-      "uCM" : 0
-    },
     "\/phpunit.xml" : {
       "cB" : 0,
       "ft" : 8192,
@@ -255,14 +263,6 @@
       "opt" : 0,
       "plM" : 52780316221407,
       "prP" : 0
-    },
-    "\/README.html" : {
-      "cB" : 0,
-      "ft" : 8192,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/README.html",
-      "oF" : 0
     },
     "\/README.md" : {
       "cB" : 0,
