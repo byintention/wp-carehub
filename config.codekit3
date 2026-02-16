@@ -9,14 +9,6 @@
   ],
   "creatorBuild" : "34704",
   "files" : {
-    "\/.gitea\/create-zip.yml" : {
-      "cB" : 0,
-      "ft" : 8192,
-      "hM" : 0,
-      "oA" : 0,
-      "oAP" : "\/.gitea\/create-zip.yml",
-      "oF" : 0
-    },
     "\/.gitea\/workflows\/release.yml" : {
       "cB" : 0,
       "ft" : 8192,

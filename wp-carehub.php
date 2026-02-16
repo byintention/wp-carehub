@@ -143,6 +143,12 @@ function wp_carehub_check_for_updates( $transient ) {
 				error_log( 'Version comparison: ' . version_compare( $current_version, $remote_version, '<' ) ? 'Update available' : 'No update needed' );
 			}
 
+			$icons = array(
+				'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
+				'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+				'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+			);
+
 			if ( version_compare( $current_version, $remote_version, '<' ) ) {
 				$plugin_data = get_plugin_data( WP_CAREHUB_PLUGIN_FILE );
 
@@ -159,11 +165,7 @@ function wp_carehub_check_for_updates( $transient ) {
 						'package'       => $download_url,
 						'tested'        => get_bloginfo( 'version' ),
 						'compatibility' => array(),
-						'icons'         => array(
-							'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
-							'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-							'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-						),
+						'icons'         => $icons,
 					);
 
 					if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
@@ -174,6 +176,17 @@ function wp_carehub_check_for_updates( $transient ) {
 				} elseif ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
 						error_log( 'No download URL found in release' );
 				}
+			} else {
+				// No update available — still register icons so they show on the plugins list.
+				$transient->no_update[ $plugin_slug ] = (object) array(
+					'id'            => $plugin_slug,
+					'slug'          => dirname( $plugin_slug ),
+					'plugin'        => $plugin_slug,
+					'new_version'   => $current_version,
+					'url'           => '',
+					'package'       => '',
+					'icons'         => $icons,
+				);
 			}
 		} elseif ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
 				error_log( 'No tag_name in release data' );
