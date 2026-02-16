@@ -1,0 +1,26 @@
+name: Create ZIP on Update
+
+on:
+  push:
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Create ZIP file
+        run: |
+          zip -r wp-carehub.zip . -x "*.nova/*"
+
+      - name: Upload ZIP file
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEA_API_URL: https://gitea.com/api/v1
+          REPO: byintention/wp-carehub
+          TAG: latest
+        run: |
+          curl -X POST "${GITEA_API_URL}/repos/${REPO}/releases/tags/${TAG}" \
+            -H "Authorization: token ${GITEE_TOKEN}" \
+            -F "files=@wp-carehub.zip"
