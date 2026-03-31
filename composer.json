@@ -1,0 +1,19 @@
+{
+	"name": "byintention/wp-carehub",
+	"description": "WP CareHub - Site management dashboard for WordPress",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"yoast/phpunit-polyfills": "^1.0",
+		"wp-phpunit/wp-phpunit": "^6.7"
+	},
+	"scripts": {
+		"test": "phpunit",
+		"test-install": "bash bin/install-wp-tests.sh wordpress_test root 'root' localhost:'/Users/nick/Library/Application Support/Local/run/12wFTKaxG/mysql/mysqld.sock' latest"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

@@ -82,7 +82,6 @@ class WP_CareHub_Dashboard {
 	public function get_plugin_updates( $period = 'month' ) {
 		global $wpdb;
 
-		$table_name = $wpdb->prefix . 'simple_history';
 		try {
 			// Check if table exists.
 			$table_exists = $wpdb->get_var(
@@ -96,18 +95,25 @@ class WP_CareHub_Dashboard {
 				return array();
 			}
 
-			$date_condition = $period === 'month'
-				? "DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 month) AND DATE_FORMAT(NOW(), '%Y-%m-01')"
-				: 'DATE_SUB(NOW(), INTERVAL 30 DAY) AND NOW()';
+			if ( $period === 'month' ) {
+				$start_date = gmdate( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
+				$end_date   = gmdate( 'Y-m-01 00:00:00' );
+			} else {
+				$start_date = gmdate( 'Y-m-d 00:00:00', strtotime( '-30 days' ) );
+				$end_date   = current_time( 'mysql' );
+			}
 
 			$query = $wpdb->prepare(
 				"SELECT sh.*, shc.value AS plugin_name
                 FROM {$wpdb->prefix}simple_history sh
                 JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
-                WHERE sh.date BETWEEN $date_condition
+                WHERE sh.date >= %s
+                AND sh.date <= %s
                 AND sh.message LIKE %s
                 AND shc.key = 'plugin_name'
                 ORDER BY sh.date DESC",
+				$start_date,
+				$end_date,
 				'%updated plugin%'
 			);
 
@@ -252,7 +258,7 @@ class WP_CareHub_Dashboard {
                 FROM {$wpdb->prefix}simple_history sh
                 LEFT JOIN {$wpdb->prefix}simple_history_contexts shc ON sh.id = shc.history_id
                 WHERE sh.message LIKE %s
-                AND shc.key = 'core_version_new'
+                AND shc.key = 'new_version'
                 AND sh.date >= %s
                 AND sh.date <= %s
                 ORDER BY sh.date DESC",

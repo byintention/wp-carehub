@@ -11,23 +11,65 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		// Create a user for testing
+		// Create a user for testing.
 		$this->user_id = $this->factory->user->create(
 			array(
 				'role' => 'administrator',
 			)
 		);
 
-		// Set up WP_CareHub instance
+		// Set up WP_CareHub instance.
 		$this->carehub = new WP_CareHub();
 
 		wp_set_current_user( $this->user_id );
+
+		// Install a wp_die handler that throws an exception so tests don't hang.
+		add_filter( 'wp_die_ajax_handler', array( $this, 'get_die_handler' ) );
+		add_filter( 'wp_die_handler', array( $this, 'get_die_handler' ) );
+	}
+
+	/**
+	 * Return a wp_die handler that throws WPDieException.
+	 *
+	 * @return callable
+	 */
+	public function get_die_handler() {
+		return array( $this, 'die_handler' );
+	}
+
+	/**
+	 * Custom wp_die handler for tests.
+	 *
+	 * @param string $message The die message.
+	 * @throws WPDieException Always.
+	 */
+	public function die_handler( $message ) {
+		throw new WPDieException( $message );
+	}
+
+	/**
+	 * Helper: call the AJAX handler inside a buffer so PHPUnit's OB tracking stays clean.
+	 */
+	private function call_ajax_handler() {
+		$ob_level = ob_get_level();
+		ob_start();
+		try {
+			$this->carehub->simple_history_custom_log();
+		} catch ( WPDieException $e ) {
+			// Expected.
+		}
+		// Drain any extra buffers opened by wp_send_json_*.
+		while ( ob_get_level() > $ob_level ) {
+			ob_end_clean();
+		}
 	}
 
 	/**
 	 * Clean up after tests
 	 */
 	public function tearDown(): void {
+		unset( $_POST['security'], $_POST['message'], $_POST['context'] );
+		unset( $_REQUEST['security'] );
 		wp_set_current_user( 0 );
 		parent::tearDown();
 	}
@@ -36,8 +78,8 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	 * Test AJAX endpoint exists and is registered
 	 */
 	public function test_ajax_endpoint_registered() {
-		$this->assertTrue( has_action( 'wp_ajax_simple_history_custom_log' ) );
-		$this->assertTrue( has_action( 'wp_ajax_nopriv_simple_history_custom_log' ) );
+		$this->assertNotFalse( has_action( 'wp_ajax_simple_history_custom_log' ) );
+		$this->assertNotFalse( has_action( 'wp_ajax_nopriv_simple_history_custom_log' ) );
 	}
 
 	/**
@@ -46,21 +88,13 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	public function test_add_admin_note_via_ajax() {
 		$before = did_action( 'simple_history_log' );
 
-		// Create nonce
-		$_POST['security'] = wp_create_nonce( 'simple_history_log_nonce' );
+		$nonce             = wp_create_nonce( 'simple_history_log_nonce' );
+		$_POST['security'] = $nonce;
+		$_REQUEST['security'] = $nonce;
 		$_POST['message']  = 'Test admin note from AJAX';
-		$_POST['context']  = json_encode( array( 'action_type' => 'Manual log' ) );
+		$_POST['context']  = wp_json_encode( array( 'action_type' => 'Manual log' ) );
 
-		// Mock the AJAX call
-		try {
-			ob_start();
-			$this->carehub->simple_history_custom_log();
-			$output = ob_get_clean();
-		} catch ( \WPDieException $e ) {
-			// Expected to die() after JSON response in test environment.
-		} catch ( \Exception $e ) {
-			// Fallback if WPDieException is not available.
-		}
+		$this->call_ajax_handler();
 
 		$after = did_action( 'simple_history_log' );
 		$this->assertSame( $before + 1, $after, 'simple_history_log action should be fired once.' );
@@ -72,20 +106,13 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	public function test_add_admin_note_empty_message() {
 		$before = did_action( 'simple_history_log' );
 
-		$_POST['security'] = wp_create_nonce( 'simple_history_log_nonce' );
+		$nonce             = wp_create_nonce( 'simple_history_log_nonce' );
+		$_POST['security'] = $nonce;
+		$_REQUEST['security'] = $nonce;
 		$_POST['message']  = '';
-		$_POST['context']  = json_encode( array( 'action_type' => 'Manual log' ) );
+		$_POST['context']  = wp_json_encode( array( 'action_type' => 'Manual log' ) );
 
-		// Capture the JSON error response
-		try {
-			ob_start();
-			$this->carehub->simple_history_custom_log();
-			$output = ob_get_clean();
-		} catch ( \WPDieException $e ) {
-			// Expected to die() after JSON error.
-		} catch ( \Exception $e ) {
-			// Fallback.
-		}
+		$this->call_ajax_handler();
 
 		$after = did_action( 'simple_history_log' );
 		$this->assertSame( $before, $after, 'No log action should be fired for empty message.' );
@@ -98,18 +125,9 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 		$before = did_action( 'simple_history_log' );
 
 		$_POST['message'] = 'Test admin note';
-		$_POST['context'] = json_encode( array( 'action_type' => 'Manual log' ) );
-		// No nonce provided
+		$_POST['context'] = wp_json_encode( array( 'action_type' => 'Manual log' ) );
 
-		try {
-			ob_start();
-			$this->carehub->simple_history_custom_log();
-			$output = ob_get_clean();
-		} catch ( \WPDieException $e ) {
-			// Expected to die() because of invalid nonce.
-		} catch ( \Exception $e ) {
-			// Fallback.
-		}
+		$this->call_ajax_handler();
 
 		$after = did_action( 'simple_history_log' );
 		$this->assertSame( $before, $after, 'No log action should be fired when nonce is missing.' );
@@ -121,24 +139,18 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	public function test_add_admin_note_special_characters() {
 		$before = did_action( 'simple_history_log' );
 
-		$_POST['security'] = wp_create_nonce( 'simple_history_log_nonce' );
+		$nonce             = wp_create_nonce( 'simple_history_log_nonce' );
+		$_POST['security'] = $nonce;
+		$_REQUEST['security'] = $nonce;
 		$_POST['message']  = 'Test note with "quotes" & special chars!';
-		$_POST['context']  = json_encode(
+		$_POST['context']  = wp_json_encode(
 			array(
 				'action_type' => 'Manual log',
 				'test'        => 'value',
 			)
 		);
 
-		try {
-			ob_start();
-			$this->carehub->simple_history_custom_log();
-			$output = ob_get_clean();
-		} catch ( \WPDieException $e ) {
-			// Expected to die() after JSON response.
-		} catch ( \Exception $e ) {
-			// Fallback.
-		}
+		$this->call_ajax_handler();
 
 		$after = did_action( 'simple_history_log' );
 		$this->assertSame( $before + 1, $after, 'simple_history_log action should be fired for special character message.' );

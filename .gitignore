@@ -1,4 +1,7 @@
 .nova/
 .vscode/
 .windsurf/
+vendor/
+composer.lock
+.phpunit.result.cache
 config.codekit3

@@ -1,39 +1,50 @@
 <?php
 /**
  * PHPUnit bootstrap file for WP CareHub
+ *
+ * @package WP_CareHub
  */
 
-// Check if we're running in a testing environment
-if ( ! defined( 'WP_TESTS_DIR' ) ) {
-	// Try to find WordPress tests directory
-	$possible_paths = array(
-		'/tmp/wordpress-tests-lib',
-		dirname( dirname( dirname( __DIR__ ) ) ) . '/wordpress-tests-lib',
-		getenv( 'WP_TESTS_DIR' ) ?: '',
-	);
+// Plugin root directory.
+define( 'TESTS_PLUGIN_DIR', dirname( __DIR__ ) );
 
-	foreach ( $possible_paths as $path ) {
-		if ( is_dir( $path ) ) {
-			define( 'WP_TESTS_DIR', $path );
-			break;
-		}
+// Load Composer autoloader (includes Yoast PHPUnit polyfills).
+require_once TESTS_PLUGIN_DIR . '/vendor/autoload.php';
+
+// Define WP_CORE_DIR if not already defined.
+if ( ! defined( 'WP_CORE_DIR' ) ) {
+	$_wp_core_dir = getenv( 'WP_CORE_DIR' );
+	if ( ! $_wp_core_dir ) {
+		$_wp_core_dir = rtrim( sys_get_temp_dir(), '/\\' ) . '/wordpress';
 	}
+	define( 'WP_CORE_DIR', $_wp_core_dir );
 }
 
-// If still not found, provide helpful error
-if ( ! defined( 'WP_TESTS_DIR' ) || ! is_dir( WP_TESTS_DIR ) ) {
-	echo "WordPress test library not found. Please run: bash bin/install-wp-tests.sh test_db root localhost\n";
+// Resolve WordPress test suite directory.
+$_tests_dir = getenv( 'WP_TESTS_DIR' );
+
+if ( ! $_tests_dir ) {
+	$_tests_dir = rtrim( sys_get_temp_dir(), '/\\' ) . '/wordpress-tests-lib';
+}
+
+if ( ! file_exists( $_tests_dir . '/includes/functions.php' ) ) {
+	echo "Could not find {$_tests_dir}/includes/functions.php, have you run bin/install-wp-tests.sh?" . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	exit( 1 );
 }
 
-// Load WordPress test environment
-require_once WP_TESTS_DIR . '/includes/functions.php';
+// Yoast polyfills need this constant.
+if ( ! defined( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) ) {
+	define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', TESTS_PLUGIN_DIR . '/vendor/yoast/phpunit-polyfills' );
+}
 
-// Manually load the plugin
+// Load WordPress test environment functions.
+require_once $_tests_dir . '/includes/functions.php';
+
+// Manually load the plugin.
 function _manually_load_plugin() {
-	require dirname( __DIR__ ) . '/wp-carehub.php';
+	require TESTS_PLUGIN_DIR . '/wp-carehub.php';
 }
 tests_add_filter( 'muplugins_loaded', '_manually_load_plugin' );
 
-// Start the WordPress test environment
-require WP_TESTS_DIR . '/includes/bootstrap.php';
+// Start the WordPress test environment.
+require $_tests_dir . '/includes/bootstrap.php';

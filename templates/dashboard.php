@@ -112,11 +112,7 @@ if ( ! $dashboard ) {
 				echo 'No blocked IPs found.';
 			}
 		} else {
-			// Handle the case where the table does not exist.
-			$results = array(); // Or handle the error as needed.
-			// You can also log an error message or display a user-friendly message.
-			error_log( "Table $table_name does not exist." );
-			echo '<div class="info"><span class="dashicons dashicons-info"></span> Please install the WordFence plugin to see hackers blocked</div>';
+		echo '<div class="info"><span class="dashicons dashicons-info"></span> Please install the WordFence plugin to see hackers blocked</div>';
 		}
 		?>
 	</div>

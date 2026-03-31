@@ -110,9 +110,6 @@ class WP_CareHub {
 			json_decode( stripslashes( $_POST['context'] ), true ) :
 			array();
 
-		error_log( '=== SIMPLE HISTORY DEBUG START ===' );
-		error_log( 'POST Data: ' . print_r( $_POST, true ) );
-
 		if ( empty( $message ) ) {
 			wp_send_json_error( 'Message cannot be empty', 400 );
 			wp_die();

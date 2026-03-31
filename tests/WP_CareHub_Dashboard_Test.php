@@ -15,36 +15,37 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 		global $wpdb;
 		$wpdb->query(
 			"
-            CREATE TABLE {$wpdb->prefix}simple_history (
-                id int(11) NOT NULL AUTO_INCREMENT,
-                date datetime NOT NULL,
-                logger varchar(50) NOT NULL,
-                level varchar(20) NOT NULL,
-                message text NOT NULL,
-                occasionsID int(11) DEFAULT NULL,
-                initiator varchar(50) DEFAULT NULL,
-                PRIMARY KEY (id)
-            )
-        "
+			CREATE TABLE IF NOT EXISTS {$wpdb->prefix}simple_history (
+				id int(11) NOT NULL AUTO_INCREMENT,
+				date datetime NOT NULL,
+				logger varchar(50) NOT NULL,
+				level varchar(20) NOT NULL,
+				message text NOT NULL,
+				occasionsID int(11) DEFAULT NULL,
+				initiator varchar(50) DEFAULT NULL,
+				PRIMARY KEY (id)
+			)"
 		);
 
 		$wpdb->query(
 			"
-            CREATE TABLE {$wpdb->prefix}simple_history_contexts (
-                context_id int(11) NOT NULL AUTO_INCREMENT,
-                history_id int(11) NOT NULL,
-                `key` varchar(255) NOT NULL,
-                value longtext,
-                PRIMARY KEY (context_id)
-            )
-        "
+			CREATE TABLE IF NOT EXISTS {$wpdb->prefix}simple_history_contexts (
+				context_id int(11) NOT NULL AUTO_INCREMENT,
+				history_id int(11) NOT NULL,
+				`key` varchar(255) NOT NULL,
+				value longtext,
+				PRIMARY KEY (context_id)
+			)"
 		);
+
+		// Use a date in the middle of the previous month so 'month' period always finds it.
+		$prev_month_date = gmdate( 'Y-m-15 12:00:00', strtotime( 'first day of previous month' ) );
 
 		// Insert test data – two admin notes and one non-admin logger row.
 		$wpdb->insert(
 			$wpdb->prefix . 'simple_history',
 			array(
-				'date'      => date( 'Y-m-d H:i:s', strtotime( '-5 days' ) ),
+				'date'      => $prev_month_date,
 				'logger'    => 'SimpleLogger',
 				'level'     => 'info',
 				'message'   => 'Test admin note 1',
@@ -62,10 +63,12 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 			)
 		);
 
+		// Second note: two months ago (outside both 'month' and 'days' windows).
+		$two_months_ago = gmdate( 'Y-m-15 12:00:00', strtotime( 'first day of -2 months' ) );
 		$wpdb->insert(
 			$wpdb->prefix . 'simple_history',
 			array(
-				'date'      => date( 'Y-m-d H:i:s', strtotime( '-35 days' ) ),
+				'date'      => $two_months_ago,
 				'logger'    => 'SimpleLogger',
 				'level'     => 'info',
 				'message'   => 'Test admin note 2',
@@ -83,10 +86,11 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 			)
 		);
 
+		// Non-manual log entry in previous month (should be filtered out).
 		$wpdb->insert(
 			$wpdb->prefix . 'simple_history',
 			array(
-				'date'      => date( 'Y-m-d H:i:s', strtotime( '-5 days' ) ),
+				'date'      => $prev_month_date,
 				'logger'    => 'AvailableUpdatesLogger',
 				'level'     => 'notice',
 				'message'   => 'Plugin update found',
@@ -121,12 +125,10 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 
 		$notes = $dashboard->get_admin_notes( 'month' );
 
-		// Basic sanity checks – implementation details of the date window
-		// are covered by a dedicated month date-range test.
 		$this->assertIsArray( $notes );
-		if ( ! empty( $notes ) ) {
-			$this->assertArrayHasKey( 'note_content', $notes[0] );
-		}
+		$this->assertNotEmpty( $notes, 'Should find at least one note in previous month.' );
+		$this->assertArrayHasKey( 'note_content', $notes[0] );
+		$this->assertSame( 'Test admin note 1', $notes[0]['note_content'] );
 	}
 
 	/**
@@ -135,7 +137,9 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 	public function test_get_admin_notes_30_days() {
 		$dashboard = new WP_CareHub_Dashboard();
 
-		// Test with rolling 30‑day period (key used in implementation).
+		// 'days' period = rolling 30 days. Previous-month data may or may not
+		// fall within this window depending on the current date, so just check
+		// the return type.
 		$notes = $dashboard->get_admin_notes( 'days' );
 
 		$this->assertIsArray( $notes );
@@ -148,10 +152,10 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 		$dashboard = new WP_CareHub_Dashboard();
 		$notes     = $dashboard->get_admin_notes( 'month' );
 
-		// Should not include AvailableUpdatesLogger entries
+		// Should only contain the manual-log entry, not the AvailableUpdatesLogger row.
+		$this->assertNotEmpty( $notes, 'Should find manual-log notes in previous month.' );
 		foreach ( $notes as $note ) {
-			$this->assertEquals( 'Admin', $note['user_display_name'] );
-			$this->assertEquals( 0, $note['user_id'] );
+			$this->assertStringNotContainsString( 'Plugin update found', $note['note_content'] );
 		}
 	}
 
@@ -171,50 +175,38 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test date range calculation for month
+	 * Test date range: 'month' excludes data from two months ago
 	 */
-	public function test_month_date_range() {
-		// This tests the date logic for previous calendar month
+	public function test_month_date_range_excludes_old_data() {
 		$dashboard = new WP_CareHub_Dashboard();
+		$notes     = $dashboard->get_admin_notes( 'month' );
 
-		// We can't directly test private methods, but we can test the results
-		// by inserting data from last month and checking if it appears
-		global $wpdb;
-
-		// Insert a note from last month
-		$last_month = date( 'Y-m-01 00:00:00', strtotime( 'first day of previous month' ) );
-		$wpdb->insert(
-			$wpdb->prefix . 'simple_history',
-			array(
-				'date'      => $last_month,
-				'logger'    => 'SimpleLogger',
-				'level'     => 'info',
-				'message'   => 'Last month note',
-				'initiator' => 'wp_user',
-			)
-		);
-		$last_note_id = $wpdb->insert_id;
-
-		// Context so get_admin_notes() can pick it up.
-		$wpdb->insert(
-			$wpdb->prefix . 'simple_history_contexts',
-			array(
-				'history_id' => $last_note_id,
-				'key'        => 'action_type',
-				'value'      => 'Manual log',
-			)
-		);
-
-		$notes = $dashboard->get_admin_notes( 'month' );
-
-		// Should include the last month note
+		// 'Test admin note 2' is from two months ago — should not appear.
 		$found = false;
 		foreach ( $notes as $note ) {
-			if ( $note['note_content'] === 'Last month note' ) {
+			if ( 'Test admin note 2' === $note['note_content'] ) {
 				$found = true;
 				break;
 			}
 		}
-		$this->assertTrue( $found, 'Should include notes from previous month' );
+		$this->assertFalse( $found, 'Should NOT include notes from two months ago.' );
+	}
+
+	/**
+	 * Test date range: 'month' includes data from previous calendar month
+	 */
+	public function test_month_date_range_includes_previous_month() {
+		$dashboard = new WP_CareHub_Dashboard();
+		$notes     = $dashboard->get_admin_notes( 'month' );
+
+		// 'Test admin note 1' is from the previous month — should appear.
+		$found = false;
+		foreach ( $notes as $note ) {
+			if ( 'Test admin note 1' === $note['note_content'] ) {
+				$found = true;
+				break;
+			}
+		}
+		$this->assertTrue( $found, 'Should include notes from previous month.' );
 	}
 }

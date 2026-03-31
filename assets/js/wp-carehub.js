@@ -69,6 +69,49 @@
         }
 
 
+        function logBackupDownload() {
+            return addSimpleHistoryEntry('User downloaded backup file', {
+                user_id: currentUserId,
+                action_type: 'Backup downloaded'
+            });
+        }
+
+        function refreshBackupPanels() {
+            ['month', 'days'].forEach(function(period) {
+                var panelId       = period === 'month' ? '#panel-1' : '#panel-2';
+                var $panelBackups = $(panelId + ' .backups');
+
+                if (!$panelBackups.length) {
+                    return;
+                }
+
+                var $panelBody = $panelBackups.find('.backup-list, .no-items').first();
+                if (!$panelBody.length) {
+                    $panelBody = $('<div class="backup-list"></div>').appendTo($panelBackups);
+                }
+
+                $.ajax({
+                    url: ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'wp_carehub_refresh_backups',
+                        period: period,
+                        nonce: wp_carehub_params.nonce
+                    },
+                    success: function(response) {
+                        if (response && response.success && response.data && response.data.html) {
+                            $panelBody.html(response.data.html);
+                        } else {
+                            $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
+                        }
+                    },
+                    error: function() {
+                        $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
+                    }
+                });
+            });
+        }
+
         // Log manual download from admin bar child item.
         $('#wp-admin-bar-carehub_log_download a').on('click', function(e) {
             e.preventDefault();
@@ -77,52 +120,19 @@
             var originalText = $link.text();
             $link.text('Logging...');
 
-            // Log the manual download.
-            addSimpleHistoryEntry('User downloaded backup file', {
-                user_id: currentUserId,
-                action_type: 'Backup downloaded'
-            }).done(function() {
+            logBackupDownload().done(function() {
                 $link.text('Logged!');
                 setTimeout(function() { $link.text(originalText); }, 1500);
-
-                // Refresh backups in BOTH tabs (month and days).
-                ['month', 'days'].forEach(function(period) {
-                    var panelId       = period === 'month' ? '#panel-1' : '#panel-2';
-                    var $panelBackups = $(panelId + ' .backups');
-
-                    if (!$panelBackups.length) {
-                        return;
-                    }
-
-                    var $panelBody = $panelBackups.find('.backup-list, .no-items').first();
-                    if (!$panelBody.length) {
-                        $panelBody = $('<div class="backup-list"></div>').appendTo($panelBackups);
-                    }
-
-                    $.ajax({
-                        url: ajaxurl,
-                        type: 'POST',
-                        data: {
-                            action: 'wp_carehub_refresh_backups',
-                            period: period,
-                            nonce: wp_carehub_params.nonce
-                        },
-                        success: function(response) {
-                            if (response && response.success && response.data && response.data.html) {
-                                $panelBody.html(response.data.html);
-                            } else {
-                                $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
-                            }
-                        },
-                        error: function() {
-                            $panelBody.html('<p class="error">Error refreshing backups. Please refresh the page.</p>');
-                        }
-                    });
-                });
+                refreshBackupPanels();
             }).fail(function() {
                 $link.text('Error — try again');
                 setTimeout(function() { $link.text(originalText); }, 2000);
             });
+        });
+
+        // Auto-log when BackupWordPress download link is clicked.
+        $(document).on('click', '.download-action', function() {
+            logBackupDownload();
         });
 
 
