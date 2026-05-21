@@ -3,7 +3,7 @@
 Plugin Name: WP CareHub
 Plugin URI: https://byintention.co/wp-carehub
 Description: Your site management dashboard summarising updates, backups, and security information.
-Version: 0.3.4
+Version: 0.3.5
 Author: Nick Hayward
 Author URI: https://byintention.co
 Text Domain: wp-carehub
@@ -16,7 +16,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Define plugin constants.
-define( 'WP_CAREHUB_VERSION', '0.3.4' );
+define( 'WP_CAREHUB_VERSION', '0.3.5' );
 define( 'WP_CAREHUB_PLUGIN_FILE', __FILE__ );
 define( 'WP_CAREHUB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_CAREHUB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -74,8 +74,117 @@ function wp_carehub() {
 	return $wp_carehub_instance;
 }
 
-// Add Gitea update checker.
+// Gitea update checker — cached to avoid blocking wp-admin when gitea.com is unreachable.
+define( 'WP_CAREHUB_GITEA_RELEASE_TRANSIENT', 'wp_carehub_gitea_release' );
+define( 'WP_CAREHUB_GITEA_RELEASE_CACHE_TTL', 12 * HOUR_IN_SECONDS );
+define( 'WP_CAREHUB_GITEA_RELEASE_FAIL_TTL', 30 * MINUTE_IN_SECONDS );
+define( 'WP_CAREHUB_GITEA_API_URL', 'https://gitea.com/api/v1/repos/byintention/wp-carehub/releases/latest' );
+
 add_filter( 'site_transient_update_plugins', 'wp_carehub_check_for_updates' );
+
+/**
+ * Plugin icons for the updates UI.
+ *
+ * @return array<string, string>
+ */
+function wp_carehub_update_icons() {
+	return array(
+		'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
+		'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+		'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
+	);
+}
+
+/**
+ * Whether a live Gitea API request is allowed on this request.
+ *
+ * @return bool
+ */
+function wp_carehub_should_fetch_gitea_release() {
+	if ( wp_doing_cron() ) {
+		return true;
+	}
+
+	if ( ! is_admin() ) {
+		return false;
+	}
+
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && in_array( $screen->id, array( 'plugins', 'update-core', 'update' ), true ) ) {
+		return true;
+	}
+
+	// Fallback when get_current_screen() is not available yet (e.g. early update checks).
+	if ( ! empty( $GLOBALS['pagenow'] ) && in_array( $GLOBALS['pagenow'], array( 'plugins.php', 'update-core.php', 'update.php' ), true ) ) {
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Fetch latest Gitea release data, with transient caching and failure backoff.
+ *
+ * @return object|null Release with tag_name and zipball_url, or null if unavailable.
+ */
+function wp_carehub_get_gitea_release() {
+	$cached = get_site_transient( WP_CAREHUB_GITEA_RELEASE_TRANSIENT );
+	if ( is_object( $cached ) ) {
+		if ( ! empty( $cached->error ) ) {
+			return null;
+		}
+		if ( ! empty( $cached->tag_name ) ) {
+			return $cached;
+		}
+	}
+
+	if ( ! wp_carehub_should_fetch_gitea_release() ) {
+		return null;
+	}
+
+	$response = wp_remote_get(
+		WP_CAREHUB_GITEA_API_URL,
+		array(
+			'headers'     => array( 'Accept' => 'application/json' ),
+			'timeout'     => 3,
+			'redirection' => 2,
+		)
+	);
+
+	if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+		set_site_transient(
+			WP_CAREHUB_GITEA_RELEASE_TRANSIENT,
+			(object) array( 'error' => true ),
+			WP_CAREHUB_GITEA_RELEASE_FAIL_TTL
+		);
+		return null;
+	}
+
+	$release = json_decode( wp_remote_retrieve_body( $response ) );
+	if ( empty( $release->tag_name ) ) {
+		set_site_transient(
+			WP_CAREHUB_GITEA_RELEASE_TRANSIENT,
+			(object) array( 'error' => true ),
+			WP_CAREHUB_GITEA_RELEASE_FAIL_TTL
+		);
+		return null;
+	}
+
+	$cached_release = (object) array(
+		'tag_name'    => $release->tag_name,
+		'zipball_url' => isset( $release->zipball_url ) ? $release->zipball_url : '',
+	);
+	set_site_transient( WP_CAREHUB_GITEA_RELEASE_TRANSIENT, $cached_release, WP_CAREHUB_GITEA_RELEASE_CACHE_TTL );
+
+	return $cached_release;
+}
+
+/**
+ * Merge cached Gitea release info into the plugin update transient.
+ *
+ * @param object $transient Update plugins transient.
+ * @return object
+ */
 function wp_carehub_check_for_updates( $transient ) {
 	if ( empty( $transient->checked ) ) {
 		return $transient;
@@ -86,73 +195,43 @@ function wp_carehub_check_for_updates( $transient ) {
 		return $transient;
 	}
 
-	$plugin_current_version = $transient->checked[ $plugin_slug ];
-
-	// Get the latest release from Gitea API.
-	$api_url  = 'https://gitea.com/api/v1/repos/byintention/wp-carehub/releases/latest';
-	$response = wp_remote_get(
-		$api_url,
-		array(
-			'headers' => array( 'Accept' => 'application/json' ),
-			'timeout' => 10,
-		)
-	);
-
-	if ( is_wp_error( $response ) ) {
+	if ( isset( $transient->response[ $plugin_slug ] ) || isset( $transient->no_update[ $plugin_slug ] ) ) {
 		return $transient;
 	}
 
-	$response_code = wp_remote_retrieve_response_code( $response );
-	$response_body = wp_remote_retrieve_body( $response );
+	$release = wp_carehub_get_gitea_release();
+	if ( null === $release ) {
+		return $transient;
+	}
 
-	if ( $response_code === 200 ) {
-		$release = json_decode( $response_body );
+	$remote_version  = ltrim( $release->tag_name, 'v' );
+	$current_version = ltrim( $transient->checked[ $plugin_slug ], 'v' );
+	$icons           = wp_carehub_update_icons();
 
-		if ( ! empty( $release->tag_name ) ) {
-			// Normalize versions for comparison.
-			$remote_version  = ltrim( $release->tag_name, 'v' );
-			$current_version = ltrim( $plugin_current_version, 'v' );
+	if ( version_compare( $current_version, $remote_version, '<' ) && ! empty( $release->zipball_url ) ) {
+		$plugin_data = get_plugin_data( WP_CAREHUB_PLUGIN_FILE );
 
-			$icons = array(
-				'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
-				'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-				'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-			);
-
-			if ( version_compare( $current_version, $remote_version, '<' ) ) {
-				$plugin_data = get_plugin_data( WP_CAREHUB_PLUGIN_FILE );
-
-				// Use the zipball_url from Gitea API.
-				$download_url = $release->zipball_url;
-
-				if ( ! empty( $download_url ) ) {
-					$update_data = (object) array(
-						'id'            => $plugin_slug,
-						'slug'          => dirname( $plugin_slug ),
-						'plugin'        => $plugin_slug,
-						'new_version'   => $remote_version,
-						'url'           => $plugin_data['PluginURI'],
-						'package'       => $download_url,
-						'tested'        => get_bloginfo( 'version' ),
-						'compatibility' => array(),
-						'icons'         => $icons,
-					);
-
-					$transient->response[ $plugin_slug ] = $update_data;
-				}
-			} else {
-				// No update available — still register icons so they show on the plugins list.
-				$transient->no_update[ $plugin_slug ] = (object) array(
-					'id'            => $plugin_slug,
-					'slug'          => dirname( $plugin_slug ),
-					'plugin'        => $plugin_slug,
-					'new_version'   => $current_version,
-					'url'           => '',
-					'package'       => '',
-					'icons'         => $icons,
-				);
-			}
-		}
+		$transient->response[ $plugin_slug ] = (object) array(
+			'id'            => $plugin_slug,
+			'slug'          => dirname( $plugin_slug ),
+			'plugin'        => $plugin_slug,
+			'new_version'   => $remote_version,
+			'url'           => $plugin_data['PluginURI'],
+			'package'       => $release->zipball_url,
+			'tested'        => get_bloginfo( 'version' ),
+			'compatibility' => array(),
+			'icons'         => $icons,
+		);
+	} else {
+		$transient->no_update[ $plugin_slug ] = (object) array(
+			'id'            => $plugin_slug,
+			'slug'          => dirname( $plugin_slug ),
+			'plugin'        => $plugin_slug,
+			'new_version'   => $current_version,
+			'url'           => '',
+			'package'       => '',
+			'icons'         => $icons,
+		);
 	}
 
 	return $transient;
@@ -185,11 +264,7 @@ function wp_carehub_plugin_info( $res, $action, $args ) {
 			'requires'       => '5.6',
 			'requires_php'   => '7.4',
 			'tested'         => get_bloginfo( 'version' ),
-			'icons'          => array(
-				'1x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-128x128.png',
-				'2x'      => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-				'default' => WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-256x256.png',
-			),
+			'icons'          => wp_carehub_update_icons(),
 		);
 	}
 
