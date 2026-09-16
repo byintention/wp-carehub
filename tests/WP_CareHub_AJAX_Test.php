@@ -79,7 +79,7 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	 */
 	public function test_ajax_endpoint_registered() {
 		$this->assertNotFalse( has_action( 'wp_ajax_simple_history_custom_log' ) );
-		$this->assertNotFalse( has_action( 'wp_ajax_nopriv_simple_history_custom_log' ) );
+		$this->assertFalse( has_action( 'wp_ajax_nopriv_simple_history_custom_log' ) );
 	}
 
 	/**
@@ -98,6 +98,31 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 
 		$after = did_action( 'simple_history_log' );
 		$this->assertSame( $before + 1, $after, 'simple_history_log action should be fired once.' );
+	}
+
+	/**
+	 * Test AJAX rejects users without manage_options
+	 */
+	public function test_add_admin_note_requires_manage_options() {
+		$subscriber_id = $this->factory->user->create(
+			array(
+				'role' => 'subscriber',
+			)
+		);
+		wp_set_current_user( $subscriber_id );
+
+		$before = did_action( 'simple_history_log' );
+
+		$nonce             = wp_create_nonce( 'simple_history_log_nonce' );
+		$_POST['security'] = $nonce;
+		$_REQUEST['security'] = $nonce;
+		$_POST['message']  = 'Should not be logged';
+		$_POST['context']  = wp_json_encode( array( 'action_type' => 'Manual log' ) );
+
+		$this->call_ajax_handler();
+
+		$after = did_action( 'simple_history_log' );
+		$this->assertSame( $before, $after, 'No log action should be fired without manage_options.' );
 	}
 
 	/**

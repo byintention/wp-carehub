@@ -76,9 +76,6 @@ class WP_CareHub {
 		// Handle Ajax request for logged-in users.
 		add_action( 'wp_ajax_simple_history_custom_log', array( $this, 'simple_history_custom_log' ) );
 
-		// Handle Ajax request for non-logged-in users.
-		add_action( 'wp_ajax_nopriv_simple_history_custom_log', array( $this, 'simple_history_custom_log' ) );
-
 		// Handle AJAX request for sending test summary email.
 		add_action( 'wp_ajax_wp_carehub_send_test_email', array( $this, 'ajax_send_test_email' ) );
 
@@ -103,6 +100,10 @@ class WP_CareHub {
 	function simple_history_custom_log() {
 		// Verify nonce.
 		check_ajax_referer( 'simple_history_log_nonce', 'security' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'Unauthorised.', 403 );
+		}
 
 		// Rest of the logging logic.
 		$message = sanitize_text_field( $_POST['message'] ?? '' );
@@ -210,9 +211,13 @@ class WP_CareHub {
 	 */
 	// TO-DO - check if simple history is installed.
 	function intention_add_history_pop() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		echo '<div id="intention_add_history_pop" class="white padded">';
 		echo '<h3>Add an admin note</h3>';
-		echo '<form id="intention_add_history_form"><textarea id="intention_add_history_text"></textarea><button class="button button-primary">Add note</button><span class="spinner"></span></form><div class="iahp-response"></div>';
+		echo '<form id="intention_add_history_form"><label for="intention_add_history_text" class="screen-reader-text">Admin note</label><textarea id="intention_add_history_text"></textarea><button class="button button-primary">Add note</button><span class="spinner"></span></form><div class="iahp-response"></div>';
 		echo '<span class="popClose"><svg version="1.1" id="Cross" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 20 20" enable-background="new 0 0 20 20" xml:space="preserve"><path fill="#c00" d="M14.348,14.849c-0.469,0.469-1.229,0.469-1.697,0L10,11.819l-2.651,3.029c-0.469,0.469-1.229,0.469-1.697,0 c-0.469-0.469-0.469-1.229,0-1.697l2.758-3.15L5.651,6.849c-0.469-0.469-0.469-1.228,0-1.697c0.469-0.469,1.228-0.469,1.697,0 L10,8.183l2.651-3.031c0.469-0.469,1.228-0.469,1.697,0c0.469,0.469,0.469,1.229,0,1.697l-2.758,3.152l2.758,3.15 C14.817,13.62,14.817,14.38,14.348,14.849z"/></svg></span>';
 		echo '</div>';
 	}

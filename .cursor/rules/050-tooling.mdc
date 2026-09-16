@@ -1,0 +1,40 @@
+---
+description: Build and dependency constraints for the WP CareHub plugin.
+globs: *
+alwaysApply: true
+---
+# Tooling & Build Constraints
+
+## Default policy
+- Do **not** add **npm / yarn / pnpm**, **Python**, or new build pipelines unless the user explicitly asks.
+- Do **not** run `npm install`, `npx`, `pip install`, or similar without permission.
+- Do **not** add `package.json`, bundler config, or new runtime PHP dependencies unless requested.
+- **`composer.json` exists for dev tests only** (`require-dev`). Do not run `composer install` or add production `require` entries unless the user asks or you are setting up/running tests.
+
+## Use what the plugin already has
+
+### PHP / WordPress
+- Bootstrap: `wp-carehub.php`
+- Classes: `includes/class-wp-carehub*.php`
+- Templates: `templates/` — plain PHP, included from dashboard code
+- WordPress APIs only for routine work (hooks, `$wpdb`, `wp_remote_get`, `wp_mail`, etc.)
+
+### CSS / JS (no bundler)
+- **Source CSS:** `assets/css/wp-carehub.css` — enqueued from `includes/class-wp-carehub-admin.php`
+- **Source JS:** `assets/js/wp-carehub.js` — jQuery-based, localized via `wp_localize_script`
+- **Minified siblings** (`*-min.css`, `*-min.js`) may exist; edit sources unless the user asks to switch enqueues
+- **CodeKit:** `config.codekit3` is gitignored — minification is optional/local, not required for changes
+
+### Tests (dev only)
+- PHPUnit via `composer.json`, `phpunit.xml.dist`, `tests/`
+- Run with `composer test` or `run-tests.sh` when the user asks or when changing tested behaviour
+- Do not block feature work on adding tests unless requested
+
+### Releases
+- Version lives in **two places** in `wp-carehub.php`: plugin header `Version:` and `WP_CAREHUB_VERSION` — keep them in sync before tagging
+- Tags `v*` trigger `.gitea/workflows/release.yml` → zip asset on Gitea
+- The in-plugin updater uses Gitea's API; release zip contents must match the bumped version in the header
+
+## When the user asks for tooling
+- Prefer the smallest change that meets the request.
+- Document new dependencies or scripts in `docs/audits.md` and note them in `docs/changelog.md`.

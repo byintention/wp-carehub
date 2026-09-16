@@ -38,11 +38,9 @@ class WP_CareHub_Admin {
 	 * Register the stylesheets for the admin area.
 	 */
 	public function enqueue_styles() {
-		// Only load on our plugin pages.
-		// $screen = get_current_screen();
-		// if (strpos($screen->base, 'wp-carehub') === false) {
-		// return;
-		// } // End screen check.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 
 		wp_enqueue_style(
 			'wp-carehub-admin',
@@ -59,6 +57,10 @@ class WP_CareHub_Admin {
 	 * @since    1.0.0
 	 */
 	public function enqueue_scripts() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		wp_enqueue_script(
 			'wp-carehub-admin',
 			WP_CAREHUB_PLUGIN_URL . 'assets/js/wp-carehub.js',

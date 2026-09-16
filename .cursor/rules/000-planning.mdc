@@ -1,0 +1,21 @@
+---
+description: Run this rule at the start of any conversation or task to establish context.
+globs: *
+alwaysApply: true
+---
+# Planning & Execution Protocol
+
+## Before Writing Any Code
+1. Read `docs/planning.md` for the active plan, then open the linked file in `docs/plans/`.
+2. Read `.cursor/overview.md` for stack, layout, hooks, and known caveats.
+3. Formulate a quick, logical step-by-step implementation strategy.
+4. Present the plan to the user and await explicit confirmation.
+
+## Creating Plans
+- Save each plan as `docs/plans/YYYY-MM-DD-brief-description.md` (kebab-case slug describing the change).
+- Add a row to the active plan table in `docs/planning.md`.
+- Do not append multiple plans to one document.
+
+## State Management
+- Never stray from the current task scope detailed in the active plan file.
+- After a task is successfully implemented, set **Status** to `done` in the plan file and update `docs/planning.md` (move to Completed if appropriate).

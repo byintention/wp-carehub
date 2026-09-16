@@ -1,0 +1,16 @@
+---
+description: Triggered when refactoring, troubleshooting, or auditing plugin source files.
+globs: wp-carehub.php, includes/**/*, templates/**/*, assets/**/*, tests/**/*, docs/audits.md
+alwaysApply: false
+---
+# Auditing and Code Quality Standards
+
+Applies when working on plugin source under the repo root (PHP, templates, assets, tests). Respects `.cursorignore` — ignored paths are out of scope.
+
+## Quality Gates
+- **No Over-Engineering:** Write flat, scoped code. Favor simple conditional statements over complex patterns if they accomplish the same goal.
+- **Async Execution:** Ensure all data-fetching operations are asynchronous and handle potential errors cleanly.
+- **Snapshots:** In asynchronous blocks, store mutable properties in local variables early to maintain state consistency.
+
+## Audit Logs
+- Document any architectural deviations, security checks, or dependencies introduced directly into `docs/audits.md`.

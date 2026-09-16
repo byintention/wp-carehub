@@ -1,0 +1,18 @@
+---
+description: Prepend to docs/changelog.md after completing a task or modifying plugin source files.
+globs: includes/**/*, assets/**/*, templates/**/*, wp-carehub.php
+alwaysApply: true
+---
+# Changelog
+
+After completing a task (or when you modify plugin source files), prepend an entry to `docs/changelog.md`:
+
+```
+YYYY-MM-DD
+Summary in up to 30 words
+```
+
+- Use today's date
+- Keep the summary to 30 words
+- Two lines per task completed — first line is the date, second line is the summary
+- Prepend to the start of the file (newest first); do not rewrite existing entries

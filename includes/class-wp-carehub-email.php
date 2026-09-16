@@ -155,9 +155,12 @@ class WP_CareHub_Email {
 				body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; font-size: 14px; color: #1d2327; line-height: 1.5; margin: 0; padding: 0; background: #f0f0f1; }
 				.wrapper { max-width: 600px; margin: 20px auto; background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; }
 				.header { background: #1d2327; color: #fff; padding: 20px 30px; border-radius: 4px 4px 0 0; }
+				.header-inner { width: 100%; border-collapse: collapse; font-size: inherit; }
+				.header-inner td { padding: 0; border-bottom: none; vertical-align: middle; }
 				.header h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 24px; }
-				.header h1 img { height: 24px; width: auto; vertical-align: middle; margin-right: 8px; }
 				.header p { margin: 5px 0 0; font-size: 13px; color: #a0a5aa; }
+				.header-icon { text-align: right; width: 48px; }
+				.header-icon img { display: block; height: 48px; width: auto; margin: 0 0 0 auto; }
 				.content { padding: 30px; }
 				.section { margin-bottom: 25px; }
 				.section:last-child { margin-bottom: 0; }
@@ -180,8 +183,17 @@ class WP_CareHub_Email {
 		<body>
 			<div class="wrapper">
 				<div class="header">
-					<h1><img src="<?php echo esc_url( WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-carehub-email.png' ); ?>" alt="CareHub" style="height:24px;width:auto;vertical-align:middle;margin-right:8px;" />CareHub Monthly Summary</h1>
-					<p><?php echo esc_html( $site_name ); ?> — <?php echo esc_html( $month_name ); ?></p>
+					<table class="header-inner" width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">
+						<tr>
+							<td class="header-text" valign="middle">
+								<h1>CareHub Monthly Summary</h1>
+								<p><?php echo esc_html( $site_name ); ?> — <?php echo esc_html( $month_name ); ?></p>
+							</td>
+							<td class="header-icon" valign="middle" align="right" width="48">
+								<img src="<?php echo esc_url( WP_CAREHUB_PLUGIN_URL . 'assets/images/icon-carehub-email.png' ); ?>" alt="CareHub" width="48" height="48" style="display:block;height:48px;width:auto;margin:0 0 0 auto;" />
+							</td>
+						</tr>
+					</table>
 				</div>
 
 				<div class="summary">

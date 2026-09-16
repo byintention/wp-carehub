@@ -179,8 +179,7 @@ class WP_CareHub_Dashboard {
                 AND sh.logger = 'SimpleLogger'
                 AND sh.level = 'info'
                 AND shc.value = 'Manual log'
-                ORDER BY sh.date DESC
-                LIMIT 10",
+                ORDER BY sh.date DESC",
 				$start_date,
 				$end_date
 			);
@@ -510,6 +509,10 @@ class WP_CareHub_Dashboard {
 	 */
 	public function ajax_refresh_backups() {
 		check_ajax_referer( 'wp_carehub_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'Unauthorised.', 403 );
+		}
 
 		$period  = isset( $_POST['period'] ) ? sanitize_text_field( $_POST['period'] ) : 'month';
 		$backups = $this->get_backups( $period );

@@ -1,0 +1,34 @@
+---
+description: Frontend guidelines for WP CareHub admin UI (templates, CSS, JS).
+globs: templates/**/*.php, assets/**/*.css, assets/**/*.js
+alwaysApply: false
+---
+# Frontend Guidelines (WP CareHub)
+
+## Scope
+- Admin dashboard UI only — styles/scripts enqueue globally in admin via `includes/class-wp-carehub-admin.php`
+- Markup lives in `templates/dashboard.php` and related PHP templates
+- Presentation in `assets/css/wp-carehub.css`
+- Behaviour in `assets/js/wp-carehub.js` (jQuery)
+
+## Markup & PHP templates
+- Use semantic HTML and WordPress admin conventions (`.wrap`, `.notice`, tables where appropriate)
+- **Escape all output:** `esc_html()`, `esc_attr()`, `esc_url()`; use `wp_kses_post()` where limited HTML is allowed
+- **i18n:** wrap user-facing strings in `__()` / `esc_html_e()` with text domain `wp-carehub`
+- Match existing patterns (e.g. tablist/tab/panel roles on the dashboard tabs)
+- Do not add inline styles or inline `<script>` blocks in templates
+
+## CSS
+- Reuse existing classes in `wp-carehub.css` before adding new rules
+- Keep selectors scoped under `.wp-carehub-wrap` (or existing plugin prefixes) to avoid bleeding into core admin
+- No CSS frameworks, preprocessors, or build steps unless explicitly requested
+- If no suitable class exists, ask before adding new CSS or flag for the user
+
+## JavaScript
+- Use jQuery (already a dependency) and existing patterns: `wp_carehub_params` / `simpleHistoryParams` for AJAX
+- POST to `admin-ajax.php` with action + nonce; handle success/error in the UI consistently with existing admin-bar flows
+- Do not introduce React/Vue/build tooling unless explicitly requested
+
+## Accessibility
+- Preserve keyboard support and ARIA on interactive controls (tabs, buttons, admin-bar items)
+- Use visible labels; don't rely on colour alone for status (follow existing `.iahp-positive` / `.iahp-negative` patterns)

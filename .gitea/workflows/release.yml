@@ -36,6 +36,7 @@ jobs:
                     --exclude='.nova' \
                     --exclude='.vscode' \
                     --exclude='.windsurf' \
+                    --exclude='.cursor' \
                     --exclude='config.codekit3' \
                     --exclude='*.zip' \
                     --exclude='.DS_Store' \
