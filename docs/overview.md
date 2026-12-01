@@ -1,6 +1,6 @@
 # WP CareHub — technical overview
 
-WP CareHub (0.3.7) is a WordPress admin plugin that summarises site maintenance for the previous calendar month and the last 30 days. It does not record updates itself. Almost every panel is a query against tables written by other plugins, rendered in wp-admin and again in a monthly HTML email.
+WP CareHub (0.4.0) is a WordPress admin plugin that summarises site maintenance for the previous calendar month and the last 30 days. It does not record updates itself. Almost every panel is a query against tables written by other plugins, rendered in wp-admin and again in a monthly HTML email.
 
 Requires WordPress 5.0+, PHP 7.4+, MySQL 5.6+. Text domain: `wp-carehub`.
 
@@ -18,7 +18,7 @@ Missing plugins degrade the matching section. The dashboard shows a warning when
 
 | Path | Role |
 | --- | --- |
-| `wp-carehub.php` | Bootstrap, constants, `plugins_loaded` init, email cron registration, Gitea update checker |
+| `wp-carehub.php` | Bootstrap, constants, `plugins_loaded` init, email cron registration, GitHub update checker |
 | `includes/class-wp-carehub.php` | Main controller: admin hooks, admin bar, note popup, two AJAX handlers, unused notes table on activate |
 | `includes/class-wp-carehub-admin.php` | Enqueues CSS/JS and localizes nonces for users who can `manage_options` |
 | `includes/class-wp-carehub-dashboard.php` | Menu, period queries, panel HTML, backup-refresh AJAX, firewall query used by email |
@@ -118,17 +118,17 @@ The message subject is `[{site}] CareHub Monthly Summary — {Month Year}` for t
 
 The test-email admin-bar action calls the same send method, so a test also advances the cron if it was not already scheduled.
 
-## Updates from Gitea
+## Updates from GitHub
 
-CareHub is not on WordPress.org. `wp_carehub_check_for_updates` filters `site_transient_update_plugins` and fills `response` or `no_update` for this plugin only.
+CareHub is not on WordPress.org. The plugin header `Update URI` is `https://github.com/byintention/wp-carehub`. `wp_carehub_check_for_updates` filters `site_transient_update_plugins` and overwrites `response` or `no_update` for this plugin only.
 
-Latest release is `GET https://gitea.com/api/v1/repos/byintention/wp-carehub/releases/latest` (3s timeout). A successful payload (`tag_name`, `zipball_url`) is stored in the site transient `wp_carehub_gitea_release` for 12 hours. A failure is stored for 30 minutes so admin requests do not block on an unreachable host.
+Latest release is `GET https://api.github.com/repos/byintention/wp-carehub/releases/latest` (3s timeout, `Accept: application/vnd.github+json`, `User-Agent: WP-CareHub/<version>`). A successful payload (`tag_name` and the `wp-carehub.zip` asset URL) is stored in the site transient `wp_carehub_github_release` for 12 hours. A failure, including a release with no matching asset, is stored for 30 minutes so admin requests do not block on an unreachable host.
 
 A live request runs only during cron, or in wp-admin on the Plugins, Updates, or update screens (`get_current_screen()` or `$pagenow`). Other requests use the cache or return null.
 
-The remote tag is compared with `version_compare()` after stripping a leading `v`. A newer release with a `zipball_url` is offered as the package. That URL is Gitea’s full repository archive, not the cleaned release zip produced by `.gitea/workflows/release.yml`.
+The remote tag is compared with `version_compare()` after stripping a leading `v`. A newer release is offered only when an asset named `wp-carehub.zip` has a `browser_download_url` beginning with `https://github.com/byintention/wp-carehub/releases/download/`. That zip is built by `.github/workflows/release.yml` on `v*` tags. Source archives are not installed.
 
-`plugins_api` (`plugin_information`, priority 20) supplies the “View details” modal from the local plugin header. The changelog section in that modal is still the 0.1.6 note and is not read from `docs/changelog.md`.
+`plugins_api` (`plugin_information`, priority 20) supplies the “View details” modal from the local plugin header. The changelog section links to the GitHub releases page and is not read from `docs/changelog.md`. Other actions and slugs are returned unchanged.
 
 ## Capabilities
 

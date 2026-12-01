@@ -1,4 +1,10 @@
 2026-12-01
+Version 0.4.0 installs the cleaned GitHub release zip. The full Gitea source archive is no longer offered.
+
+2026-12-01
+Recorded that the GitHub move is how releases stop shipping the full repository archive.
+
+2026-12-01
 Pointed the test runner at the Local site that contains the plugin and that site's MySQL socket.
 
 2026-12-01

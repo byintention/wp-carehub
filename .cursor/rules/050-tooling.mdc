@@ -32,8 +32,8 @@ alwaysApply: true
 
 ### Releases
 - Version lives in **two places** in `wp-carehub.php`: plugin header `Version:` and `WP_CAREHUB_VERSION` — keep them in sync before tagging
-- Tags `v*` trigger `.gitea/workflows/release.yml` → zip asset on Gitea
-- The in-plugin updater uses Gitea's API; release zip contents must match the bumped version in the header
+- Tags `v*` trigger `.github/workflows/release.yml`, which publishes `wp-carehub.zip` on GitHub. The tag (without `v`) must match both version strings above.
+- The in-plugin updater installs that asset from `api.github.com`. It does not install a source archive.
 
 ## When the user asks for tooling
 - Prefer the smallest change that meets the request.

@@ -15,4 +15,4 @@ Part of the 2026-11-24 security scan (finding: medium — dev/test files shipped
 3. Untrack `.DS_Store`, `assets/.DS_Store`, `config.codekit3`, `.phpunit.cache/` and add them to `.gitignore`.
 
 ## Known limitation
-The in-plugin updater still installs Gitea's `zipball_url` source archive (all tracked files), not the release asset. Fixed separately by the updater hardening work.
+The in-plugin updater still installs Gitea's `zipball_url` source archive (all tracked files). Closed by [move-to-github](2026-11-26-move-to-github.md): sites move to the GitHub release asset. A self-hosted Gitea runner is not part of that fix.

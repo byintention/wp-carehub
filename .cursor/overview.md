@@ -4,7 +4,7 @@
 - **Platform:** WordPress plugin targeting WP 5.0+, PHP 7.4+, MySQL 5.6+. Uses standard WP hook API, i18n helpers, admin menu/page APIs, AJAX endpoints, and WP file/HTTP utilities.@README.md#15-74 @wp-carehub.php#13-188
 - **Frontend assets:** Vanilla JS (jQuery dependency provided by WP core) in `assets/js/wp-carehub.js` and compiled CSS in `assets/css/wp-carehub.css`, both enqueued for admin + frontend contexts.@includes/class-wp-carehub-admin.php#37-84
 - **External plugins leveraged for data:** Simple History (activity logs/admin notes), BackupWordPress (backup events), Wordfence (firewall stats). They are optional but required for full dashboard fidelity.@README.md#27-55 @templates/dashboard.php#23-111
-- **Update distribution:** Custom updater polls Gitea releases and injects metadata into WP’s update UI.@wp-carehub.php#50-188
+- **Update distribution:** Custom updater polls GitHub releases and installs the `wp-carehub.zip` asset through WP’s update UI.@wp-carehub.php#78-310
 
 ## 2. Repo Layout
 | Path | Purpose |
@@ -22,7 +22,7 @@
 1. **Bootstrap:** Abort direct access, define constants/dirs, require class files, then hook `wp_carehub_init` on `plugins_loaded` to instantiate `WP_CareHub` and call `run()`.@wp-carehub.php#13-188
 2. **Admin/front hooks (in `define_admin_hooks`):** enqueue CSS/JS for admin+front, add admin menu entry, admin-bar button + popup markup (admin/footer + wp_footer), register AJAX endpoints (`wp_ajax_simple_history_custom_log` and nopriv variant), add optional plugin action link.@includes/class-wp-carehub.php#52-125
 3. **Activation:** Creates `wp_carehub_admin_notes` table (future use).@includes/class-wp-carehub.php#165-182
-4. **Custom update handling:** Hooks `site_transient_update_plugins` to talk to Gitea API and `plugins_api` to populate modal details.@wp-carehub.php#50-188
+4. **Custom update handling:** Hooks `site_transient_update_plugins` to talk to the GitHub releases API and `plugins_api` to populate modal details.@wp-carehub.php#78-310
 
 ## 4. Dashboard Architecture
 ### Rendering Flow

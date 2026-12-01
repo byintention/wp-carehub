@@ -24,6 +24,8 @@ A comprehensive WordPress site management dashboard that provides a clear overvi
 2. Activate the plugin through the 'Plugins' menu in WordPress
 3. Click on 'CareHub' in the admin menu to access the dashboard
 
+Updates are offered in wp-admin from the [GitHub releases](https://github.com/byintention/wp-carehub/releases). WordPress installs `wp-carehub.zip` from the latest release.
+
 ## Recommended Plugins
 
 For full functionality, we recommend installing these plugins:
@@ -85,6 +87,9 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 3. Security Overview - Monitor security events
 
 ## Changelog
+
+### 0.4.0
+* Updates install the cleaned zip from GitHub releases
 
 ### 0.3.0
 * Added email summary functionality
