@@ -14,6 +14,13 @@ class WP_CareHub_Dashboard {
 	private $plugin_name;
 
 	/**
+	 * Whether `{prefix}simple_history` exists. Null until checked.
+	 *
+	 * @var bool|null
+	 */
+	private $history_table_exists = null;
+
+	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
@@ -27,6 +34,33 @@ class WP_CareHub_Dashboard {
 
 		// Add AJAX handler for refreshing backups.
 		add_action( 'wp_ajax_wp_carehub_refresh_backups', array( $this, 'ajax_refresh_backups' ) );
+	}
+
+	/**
+	 * Whether the Simple History log table is present.
+	 *
+	 * One check per dashboard instance. A missing table must return an empty
+	 * list from the fetchers so the page and email can still render.
+	 *
+	 * @return bool
+	 */
+	private function simple_history_table_exists() {
+		if ( null !== $this->history_table_exists ) {
+			return $this->history_table_exists;
+		}
+
+		global $wpdb;
+
+		$table_exists = $wpdb->get_var(
+			$wpdb->prepare(
+				'SHOW TABLES LIKE %s',
+				$wpdb->prefix . 'simple_history'
+			)
+		);
+
+		$this->history_table_exists = ! empty( $table_exists );
+
+		return $this->history_table_exists;
 	}
 
 	/**
@@ -83,15 +117,7 @@ class WP_CareHub_Dashboard {
 		global $wpdb;
 
 		try {
-			// Check if table exists.
-			$table_exists = $wpdb->get_var(
-				$wpdb->prepare(
-					'SHOW TABLES LIKE %s',
-					$wpdb->prefix . 'simple_history'
-				)
-			);
-
-			if ( empty( $table_exists ) ) {
+			if ( ! $this->simple_history_table_exists() ) {
 				return array();
 			}
 
@@ -137,15 +163,7 @@ class WP_CareHub_Dashboard {
 	public function get_admin_notes( $period = 'month' ) {
 		global $wpdb;
 		try {
-			$table_name   = $wpdb->prefix . 'simple_history';
-			$table_exists = $wpdb->get_var(
-				$wpdb->prepare(
-					'SHOW TABLES LIKE %s',
-					$table_name
-				)
-			);
-
-			if ( empty( $table_exists ) ) {
+			if ( ! $this->simple_history_table_exists() ) {
 				return array();
 			}
 
@@ -231,16 +249,7 @@ class WP_CareHub_Dashboard {
 		global $wpdb;
 
 		try {
-			// Check if table exists.
-			$table_name   = $wpdb->prefix . 'simple_history';
-			$table_exists = $wpdb->get_var(
-				$wpdb->prepare(
-					'SHOW TABLES LIKE %s',
-					$table_name
-				)
-			);
-
-			if ( empty( $table_exists ) ) {
+			if ( ! $this->simple_history_table_exists() ) {
 				return array();
 			}
 
@@ -286,6 +295,10 @@ class WP_CareHub_Dashboard {
 	public function get_theme_updates( $period = 'month' ) {
 		global $wpdb;
 
+		if ( ! $this->simple_history_table_exists() ) {
+			return array();
+		}
+
 		if ( $period === 'month' ) {
 			$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
 			$end_date   = date( 'Y-m-01 00:00:00' );
@@ -310,7 +323,8 @@ class WP_CareHub_Dashboard {
 			$end_date
 		);
 
-		return $wpdb->get_results( $query );
+		$results = $wpdb->get_results( $query );
+		return is_array( $results ) ? $results : array();
 	}
 
 	/**
@@ -321,6 +335,10 @@ class WP_CareHub_Dashboard {
 	 */
 	public function get_backups( $period = 'month' ) {
 		global $wpdb;
+
+		if ( ! $this->simple_history_table_exists() ) {
+			return array();
+		}
 
 		if ( $period === 'month' ) {
 			$start_date = date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) );
@@ -346,7 +364,8 @@ class WP_CareHub_Dashboard {
 			$end_date
 		);
 
-		return $wpdb->get_results( $query );
+		$results = $wpdb->get_results( $query );
+		return is_array( $results ) ? $results : array();
 	}
 
 	/**

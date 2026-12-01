@@ -10,7 +10,7 @@ A comprehensive WordPress site management dashboard that provides a clear overvi
 - **Update Tracking**: Monitor plugin, theme, and core updates
 - **Admin Notes**: Track important administrative actions
 - **Security Summary**: See the top hackers blocked from your site
-- **Backup Management**: View recent backups 
+- **Backup Management**: View backup downloads, plus any other Simple History entry whose message contains "backup" 
 
 ## Requirements
 
@@ -32,9 +32,9 @@ For full functionality, we recommend installing these plugins:
    - Download: [WordPress.org](https://wordpress.org/plugins/simple-history/)
    - Required for: CareHub tracking of updates & adding admin notes
 
-2. **BackupWordpress** 
-   - Download: [WordPress.org](https://wordpress.org/plugins/backupwordpress/)
-   - Required for: CareHub monitoring of backup management
+2. **BadgerBackup**
+   - Download: [Gitea](https://gitea.com/byintention/BadgerBackup)
+   - Required for: logging backup downloads to Simple History. CareHub does not talk to BadgerBackup directly. The Backups panel and the monthly email list every Simple History row whose message contains "backup", including those download logs and any other entry with that word.
    
 3. **Wordfence** - All in one site security plugin
 	 - Download: [WordPress.org](https://wordpress.org/plugins/wordfence/)
@@ -50,7 +50,7 @@ The main dashboard provides an overview of your site's activity, including:
 - Admin notes
 - WordPress core updates
 - Theme updates
-- Backups downloaded
+- Backups: every Simple History entry whose message contains "backup" (BadgerBackup writes one when a backup is downloaded)
 - Wordfence firewall overview
 
 ### Tabs

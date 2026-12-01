@@ -49,7 +49,6 @@
 - CSS defines nested rules for cards, tabs, modal, backups panel states, responsive stacking, and admin-bar button icon styling.@assets/css/wp-carehub.css#1-303
 
 ## 5. Testing & Tooling
-- **Quick smoke test:** `simple-test.php` accessible via browser for minimal verification.@TESTING.md#5-13
 - **PHPUnit workflow:** `run-tests.sh` installs WP test suite in Local’s MySQL, runs tests, and cleans up. `bin/install-wp-tests.sh` supports manual setup. `phpunit.xml` configures suite.@TESTING.md#16-54
 - **Test coverage:**
   - `WP_CareHub_Dashboard_Test`: spins up Simple History schema, seeds logs, validates data fetchers (filtering, date ranges, empty states).@tests/test-wp-carehub-dashboard.php#6-215

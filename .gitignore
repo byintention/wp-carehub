@@ -5,3 +5,5 @@ vendor/
 composer.lock
 .phpunit.result.cache
 config.codekit3
+.DS_Store
+.phpunit.cache/

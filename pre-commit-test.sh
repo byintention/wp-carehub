@@ -43,26 +43,6 @@ else
         echo "✅ PHP syntax OK"
     fi
 
-    # Run the simple test
-    echo "📋 Running simple functional tests (non-blocking)..."
-    php simple-test.php > /tmp/wp-carehub-test.html 2>&1
-
-    # Check if simple tests passed
-    if ! grep -q "✓ PASSED" /tmp/wp-carehub-test.html; then
-        echo "⚠️  Simple tests may have issues (not blocking):"
-        echo "   View full report: file:///tmp/wp-carehub-test.html"
-        echo ""
-    else
-        echo "✅ Simple tests passed"
-    fi
-
-    # Check if any tests failed
-    if grep -q "✗ FAILED\|✗ ERROR" /tmp/wp-carehub-test.html; then
-        echo "⚠️  Some tests failed (not blocking):"
-        echo "   View full report: file:///tmp/wp-carehub-test.html"
-        echo ""
-    fi
-
     # Check if PHPUnit is available and run full tests
     if command -v phpunit &> /dev/null && [ -f "phpunit.xml" ]; then
         echo "🔬 Running PHPUnit tests (non-blocking)..."
@@ -81,7 +61,7 @@ else
 fi
 
 # Clean up
-rm -f /tmp/syntax-check.txt /tmp/phpcs-report.txt /tmp/wp-carehub-test.html /tmp/phpunit-output.txt 2>/dev/null
+rm -f /tmp/syntax-check.txt /tmp/phpcs-report.txt /tmp/phpunit-output.txt 2>/dev/null
 
 echo "✨ Pre-commit checks complete. Committing anyway (non-blocking mode)."
 echo "   To make checks blocking again, edit .git/hooks/pre-commit"

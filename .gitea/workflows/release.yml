@@ -40,6 +40,18 @@ jobs:
                     --exclude='config.codekit3' \
                     --exclude='*.zip' \
                     --exclude='.DS_Store' \
+                    --exclude='vendor' \
+                    --exclude='tests' \
+                    --exclude='bin' \
+                    --exclude='docs' \
+                    --exclude='readme-assets' \
+                    --exclude='.phpunit.cache' \
+                    --exclude='.phpunit.result.cache' \
+                    --exclude='phpunit.xml.dist' \
+                    --exclude='composer.*' \
+                    --exclude='*.sh' \
+                    --exclude='TESTING.*' \
+                    --exclude='.cursorignore' \
                     ./ wp-carehub/
           
           echo "Debug: Files copied to wp-carehub directory:"

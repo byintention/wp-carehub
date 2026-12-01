@@ -1,3 +1,21 @@
+2026-11-27
+Escaped the Simple History install warning: URL via esc_url, link HTML via wp_kses, plus a translators comment.
+
+2026-11-27
+Guarded theme and backup queries when Simple History is missing, so the dashboard and monthly email render empty sections.
+
+2026-11-27
+README now lists BadgerBackup and notes the Backups panel includes any Simple History message containing "backup".
+
+2026-11-27
+Removed the BackupWordPress `.download-action` click logger. BadgerBackup records downloads in Simple History itself.
+
+2026-11-27
+Added docs/overview.md covering bootstrap, dashboard queries, admin-bar AJAX, monthly email, and the Gitea updater.
+
+2026-11-26
+Removed public simple-test.php, excluded dev/test files from release zip, and untracked .DS_Store, config.codekit3 and PHPUnit cache.
+
 2026-09-16
 Doubled the CareHub shield size in the monthly summary email header.
 

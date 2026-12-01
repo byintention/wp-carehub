@@ -32,15 +32,22 @@ if ( ! $dashboard ) {
 	$simple_history_active = is_plugin_active( 'simple-history/index.php' ) || is_plugin_active( 'simple-history/simple-history.php' );
 
 	if ( ! $simple_history_active ) {
-		echo '<div class="notice notice-warning">';
-		echo '<p>' .
+		$simple_history_install_url = admin_url( 'plugin-install.php?s=simple+history&tab=search&type=term' );
+		echo '<div class="notice notice-warning"><p>';
+		echo wp_kses(
 			sprintf(
+				/* translators: 1: opening link tag for the Simple History plugin search, 2: closing link tag. */
 				__( 'WP CareHub needs the %1$sSimple History%2$s plugin to show core, plugin and theme updates. Please install and activate it for full functionality.', 'wp-carehub' ),
-				'<a href="' . admin_url( 'plugin-install.php?s=simple+history&tab=search&type=term' ) . '">',
+				'<a href="' . esc_url( $simple_history_install_url ) . '">',
 				'</a>'
-			) .
-			'</p>';
-		echo '</div>';
+			),
+			array(
+				'a' => array(
+					'href' => array(),
+				),
+			)
+		);
+		echo '</p></div>';
 	}
 	?>
 	

@@ -130,12 +130,6 @@
             });
         });
 
-        // Auto-log when BackupWordPress download link is clicked.
-        $(document).on('click', '.download-action', function() {
-            logBackupDownload();
-        });
-
-
         // Send test summary email from admin bar child item.
         $('#wp-admin-bar-carehub_test_email a').on('click', function(e) {
             e.preventDefault();
