@@ -8,8 +8,8 @@
 		"wp-phpunit/wp-phpunit": "^6.7"
 	},
 	"scripts": {
-		"test": "phpunit",
-		"test-install": "bash bin/install-wp-tests.sh wordpress_test root 'root' localhost:'/Users/nick/Library/Application Support/Local/run/12wFTKaxG/mysql/mysqld.sock' latest"
+		"test": "bash run-tests.sh",
+		"test-install": "bash run-tests.sh --install-only"
 	},
 	"config": {
 		"allow-plugins": {

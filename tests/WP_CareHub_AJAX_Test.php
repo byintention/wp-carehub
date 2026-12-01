@@ -11,6 +11,11 @@ class WP_CareHub_AJAX_Test extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
+		// wp_send_json() calls exit unless this is an Ajax request.
+		if ( ! defined( 'DOING_AJAX' ) ) {
+			define( 'DOING_AJAX', true );
+		}
+
 		// Create a user for testing.
 		$this->user_id = $this->factory->user->create(
 			array(

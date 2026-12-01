@@ -6,23 +6,23 @@ This document explains how to run tests for the WP CareHub plugin.
 
 ### Prerequisites
 
-1. Install PHPUnit:
+1. Install dev dependencies (PHPUnit is provided in `vendor/bin`):
    ```bash
-    brew install phpunit
-    # or
-    composer require --dev phpunit/phpunit
+   composer install
    ```
 
-### Option 1: Using Local's MySQL Database
+### Option 1: Using this Local site's MySQL
 
-1. Run the test script:
+`./run-tests.sh` reads `wp-config.php` from the Local site that contains the plugin (currently demosite2) and connects through that site's MySQL socket.
+
+1. Start the site in Local, then run:
    ```bash
-    ./run-tests.sh
+   ./run-tests.sh
    ```
 
-    This script will:
-   - Create a test database in Local's MySQL
-   - Install WordPress test suite
+   This script will:
+   - Create a test database in that site's MySQL
+   - Install the WordPress test suite (library version matches `wp-phpunit/wp-phpunit`)
    - Run all tests
    - Clean up the test database
 
@@ -122,8 +122,7 @@ git commit --no-verify -m "commit message"
 
 ### PHPUnit Not Found
 
-- Install PHPUnit: `brew install phpunit`
-- Or use Composer: `composer require --dev phpunit/phpunit`
+- Run `composer install` so `vendor/bin/phpunit` is available
 
 ### Test Database Issues
 

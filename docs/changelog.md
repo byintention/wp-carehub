@@ -1,3 +1,12 @@
+2026-12-01
+Pointed the test runner at the Local site that contains the plugin and that site's MySQL socket.
+
+2026-12-01
+AJAX tests define DOING_AJAX so wp_send_json uses wp_die and the suite can finish.
+
+2026-12-01
+Dashboard tests create real Simple History tables so SHOW TABLES can see them.
+
 2026-11-27
 Escaped the Simple History install warning: URL via esc_url, link HTML via wp_kses, plus a translators comment.
 

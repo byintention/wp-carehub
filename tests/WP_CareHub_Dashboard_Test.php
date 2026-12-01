@@ -11,6 +11,12 @@ class WP_CareHub_Dashboard_Test extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
+		// The test suite turns CREATE TABLE into CREATE TEMPORARY TABLE.
+		// SHOW TABLES does not list temporary tables, so the dashboard
+		// would treat Simple History as missing. Use real tables here.
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+
 		// Create Simple History tables for testing (minimal schema).
 		global $wpdb;
 		$wpdb->query(

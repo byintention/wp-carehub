@@ -1,5 +1,11 @@
 # Audits
 
+## 2026-12-01 — Test runner uses the containing Local site
+
+- `run-tests.sh` reads database credentials from the `wp-config.php` above the plugin and looks up that site in `~/.config/Local/sites.json` for its MySQL socket, bundled `mysql` client, and PHP binary (the system PHP has no mysqli).
+- The test database is `${DB_NAME}_test` and is dropped after the suite. The site database is not modified.
+- WordPress core for tests is downloaded to the temp directory. The PHPUnit library comes from the existing `wp-phpunit/wp-phpunit` dev dependency, so Subversion is not required.
+
 ## 2026-11-27 — Simple History warning output escaped
 
 - The missing-plugin notice in `templates/dashboard.php` now builds the install link with `esc_url()` and prints the translated string through `wp_kses()`, allowing only an `<a href>` tag.
