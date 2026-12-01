@@ -29,7 +29,8 @@ jobs:
 
       - name: Create plugin zip
         run: |
-          mkdir -p wp-carehub
+          staging=$(mktemp -d)
+          mkdir -p "$staging/wp-carehub"
           rsync -a --exclude='.git*' \
                     --exclude='.github' \
                     --exclude='.gitea' \
@@ -53,9 +54,10 @@ jobs:
                     --exclude='*.sh' \
                     --exclude='TESTING.*' \
                     --exclude='.cursorignore' \
-                    ./ wp-carehub/
-          test -f wp-carehub/wp-carehub.php
-          zip -r wp-carehub.zip wp-carehub
+                    ./ "$staging/wp-carehub/"
+          test -f "$staging/wp-carehub/wp-carehub.php"
+          test ! -d "$staging/wp-carehub/wp-carehub"
+          ( cd "$staging" && zip -r "$GITHUB_WORKSPACE/wp-carehub.zip" wp-carehub )
 
       - name: Publish release asset
         uses: softprops/action-gh-release@v2

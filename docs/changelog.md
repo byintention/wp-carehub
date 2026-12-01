@@ -1,4 +1,7 @@
 2026-12-01
+Release workflow builds the zip outside the checkout so it does not nest an empty plugin directory.
+
+2026-12-01
 Version 0.4.0 installs the cleaned GitHub release zip. The full Gitea source archive is no longer offered.
 
 2026-12-01

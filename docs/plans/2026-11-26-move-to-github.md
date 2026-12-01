@@ -6,7 +6,7 @@ Move the repo, releases and in-plugin updater from `gitea.com/byintention/wp-car
 
 ## Progress
 
-- 2026-12-01: Steps 2–4 are in 0.4.0. The GitHub remote is `git@github-intention:byintention/wp-carehub.git` so pushes use `~/.ssh/id_intention` (the hello@byintention.co key). Remaining: confirm the v0.4.0 Actions run attached `wp-carehub.zip`, create the Gitea bridge release, then archive Gitea once sites have updated.
+- 2026-12-01: Steps 2–4 are in 0.4.0. Origin is `git@github-intention:byintention/wp-carehub.git` (`~/.ssh/id_intention`, the hello@byintention.co key). The [v0.4.0 Actions run](https://github.com/byintention/wp-carehub/actions/runs/46718359922) attached `wp-carehub.zip`. That zip has one empty nested `wp-carehub/` directory; the workflow on `main` builds outside the checkout so the next tag does not. Remaining: create the Gitea bridge release, then archive Gitea once sites have updated.
 
 ## Decisions
 - GitHub repo: `byintention/wp-carehub`, **public**, so client sites need no access tokens.
