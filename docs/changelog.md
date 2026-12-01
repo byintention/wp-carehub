@@ -1,4 +1,7 @@
 2026-12-01
+Admin-bar CareHub item now opens the main dashboard. Version 0.4.1.
+
+2026-12-01
 Release workflow builds the zip outside the checkout so it does not nest an empty plugin directory.
 
 2026-12-01

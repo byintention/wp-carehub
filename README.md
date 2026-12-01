@@ -88,6 +88,9 @@ Currently, the dashboard has a fixed layout. Future versions may include customi
 
 ## Changelog
 
+### 0.4.1
+* Admin-bar CareHub item opens the main dashboard
+
 ### 0.4.0
 * Updates install the cleaned zip from GitHub releases
 

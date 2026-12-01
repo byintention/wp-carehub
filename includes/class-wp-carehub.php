@@ -158,9 +158,9 @@ class WP_CareHub {
 			array(
 				'id'    => 'intention_add_history_log',
 				'title' => $icon_img . __( 'CareHub', 'wp-carehub' ),
-				'href'  => '#',
+				'href'  => admin_url( 'admin.php?page=wp-carehub' ),
 				'meta'  => array(
-					'title' => __( 'CareHub quick actions', 'wp-carehub' ),
+					'title' => __( 'Open the CareHub dashboard', 'wp-carehub' ),
 				),
 			)
 		);

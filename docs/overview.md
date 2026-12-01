@@ -1,6 +1,6 @@
 # WP CareHub — technical overview
 
-WP CareHub (0.4.0) is a WordPress admin plugin that summarises site maintenance for the previous calendar month and the last 30 days. It does not record updates itself. Almost every panel is a query against tables written by other plugins, rendered in wp-admin and again in a monthly HTML email.
+WP CareHub (0.4.1) is a WordPress admin plugin that summarises site maintenance for the previous calendar month and the last 30 days. It does not record updates itself. Almost every panel is a query against tables written by other plugins, rendered in wp-admin and again in a monthly HTML email.
 
 Requires WordPress 5.0+, PHP 7.4+, MySQL 5.6+. Text domain: `wp-carehub`.
 

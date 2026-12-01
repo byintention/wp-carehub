@@ -26,6 +26,7 @@ Use a kebab-case slug that briefly describes the functionality added or changed 
 
 | Date | Plan | Status |
 |------|------|--------|
+| 2026-12-01 | [admin-bar-carehub-link](plans/2026-12-01-admin-bar-carehub-link.md) | done |
 | 2026-11-26 | [stop-shipping-dev-files](plans/2026-11-26-stop-shipping-dev-files.md) | done |
 | 2026-09-16 | [email-header-shield-align](plans/2026-09-16-email-header-shield-align.md) | done |
 | 2026-09-16 | [remove-admin-notes-limit](plans/2026-09-16-remove-admin-notes-limit.md) | done |
