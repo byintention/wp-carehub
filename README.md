@@ -35,7 +35,7 @@ For full functionality, we recommend installing these plugins:
    - Required for: CareHub tracking of updates & adding admin notes
 
 2. **BadgerBackup**
-   - Download: [Gitea](https://gitea.com/byintention/BadgerBackup)
+   - Download: [GitHub](https://github.com/byintention/badger-backup)
    - Required for: logging backup downloads to Simple History. CareHub does not talk to BadgerBackup directly. The Backups panel and the monthly email list every Simple History row whose message contains "backup", including those download logs and any other entry with that word.
    
 3. **Wordfence** - All in one site security plugin

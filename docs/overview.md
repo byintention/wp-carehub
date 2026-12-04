@@ -9,7 +9,7 @@ Requires WordPress 5.0+, PHP 7.4+, MySQL 5.6+. Text domain: `wp-carehub`.
 | Plugin | Tables | Used for |
 | --- | --- | --- |
 | [Simple History](https://wordpress.org/plugins/simple-history/) | `{prefix}simple_history`, `{prefix}simple_history_contexts` | Plugin, theme, and core updates; admin notes; backup events |
-| [BadgerBackup](https://gitea.com/byintention/BadgerBackup) | (via Simple History messages) | Logs each backup download. CareHub’s admin-bar “Log manual download” writes the same kind of row |
+| [BadgerBackup](https://github.com/byintention/badger-backup) | (via Simple History messages) | Logs each backup download. CareHub’s admin-bar “Log manual download” writes the same kind of row |
 | [Wordfence](https://wordpress.org/plugins/wordfence/) | `{prefix}wfblockediplog` | Top blocked IPs |
 
 Missing plugins degrade the matching section. The dashboard shows a warning when Simple History is inactive, and a prompt when `wfblockediplog` is absent. Every Simple History fetcher returns an empty array when `{prefix}simple_history` is missing, so the page and the monthly email still render.

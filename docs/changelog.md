@@ -1,3 +1,6 @@
+2026-12-04
+Pointed the BadgerBackup download links at github.com/byintention/badger-backup.
+
 2026-12-01
 Admin-bar CareHub item now opens the main dashboard. Version 0.4.1.
 
